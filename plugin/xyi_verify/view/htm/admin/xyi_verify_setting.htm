@@ -1,0 +1,106 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+
+<!-- 顶部导航标签：配置 / 认证类型 / 认证审核 -->
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link active" href="<?php echo admin_plugin_setting_url('xyi_verify');?>">
+            <?php echo lang('xyi_verify_setting_title');?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="<?php echo url('admin-xyi_verify_type');?>">
+            <?php echo lang('xyi_verify_type_manage');?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="<?php echo url('admin-xyi_verify_audit');?>">
+            <?php echo lang('xyi_verify_audit_manage');?>
+        </a>
+    </li>
+</ul>
+
+<!-- 配置表单 -->
+<form method="post" action="<?php echo admin_plugin_setting_url('xyi_verify');?>">
+    <?php echo CsrfService::input();?>
+    <input type="hidden" name="xyi_verify_action" value="save_settings">
+
+    <!-- 基本设置卡片 -->
+    <div class="card x-card mb-4">
+        <div class="card-body">
+
+            <!-- 开放认证申请 -->
+            <div class="mb-4">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" name="open" value="1" id="xyi_verify_open"<?php echo !empty($settings['open']) ? ' checked' : '';?>>
+                    <label class="form-check-label" for="xyi_verify_open"><?php echo lang('xyi_verify_setting_open');?></label>
+                </div>
+            </div>
+
+            <!-- 申请最低积分 -->
+            <div class="mb-4">
+                <label class="form-label" for="xyi_verify_credits_min"><?php echo lang('xyi_verify_setting_credits_min');?></label>
+                <input type="number" name="credits_min" id="xyi_verify_credits_min" class="form-control" value="<?php echo esc_attr(intval($settings['credits_min']));?>" min="0" step="1">
+            </div>
+
+            <!-- 允许申请的用户组（多选） -->
+            <div class="mb-4">
+                <label class="form-label" for="xyi_verify_gids"><?php echo lang('xyi_verify_setting_gids');?></label>
+                <select name="gids[]" id="xyi_verify_gids" class="form-select" multiple size="8">
+                    <?php if (!empty($grouplist)) { foreach ($grouplist as $g) {
+                        $gid = intval($g['gid']);
+                        $selected = is_array($settings['gids']) && in_array($gid, $settings['gids'], true) ? ' selected' : '';
+                    ?>
+                    <option value="<?php echo $gid;?>"<?php echo $selected;?>><?php echo esc_html($g['name']);?></option>
+                    <?php } } ?>
+                </select>
+                <div class="form-text"><?php echo lang('xyi_verify_setting_gids');?></div>
+            </div>
+
+            <!-- 图标默认来源 -->
+            <div class="mb-0">
+                <label class="form-label d-block"><?php echo lang('xyi_verify_setting_icon_source');?></label>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="icon_source" id="xyi_verify_icon_tabler" value="tabler"<?php echo $settings['icon_source'] === 'tabler' ? ' checked' : '';?>>
+                    <label class="form-check-label" for="xyi_verify_icon_tabler"><?php echo lang('xyi_verify_setting_icon_tabler');?></label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="icon_source" id="xyi_verify_icon_image" value="image"<?php echo $settings['icon_source'] === 'image' ? ' checked' : '';?>>
+                    <label class="form-check-label" for="xyi_verify_icon_image"><?php echo lang('xyi_verify_setting_icon_image');?></label>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 通知模板卡片 -->
+    <div class="card x-card mb-4">
+        <div class="card-body">
+            <h5 class="card-title mb-1"><?php echo lang('xyi_verify_setting_templates');?></h5>
+            <div class="form-text mb-3"><?php echo lang('xyi_verify_setting_template_tip');?></div>
+
+            <!-- 通过通知 -->
+            <div class="mb-3">
+                <label class="form-label" for="xyi_verify_template_approve"><?php echo lang('xyi_verify_setting_template_approve');?></label>
+                <textarea name="template_approve" id="xyi_verify_template_approve" class="form-control" rows="3"><?php echo esc_html($settings['templates']['approve']);?></textarea>
+            </div>
+
+            <!-- 拒绝通知 -->
+            <div class="mb-3">
+                <label class="form-label" for="xyi_verify_template_reject"><?php echo lang('xyi_verify_setting_template_reject');?></label>
+                <textarea name="template_reject" id="xyi_verify_template_reject" class="form-control" rows="3"><?php echo esc_html($settings['templates']['reject']);?></textarea>
+            </div>
+
+            <!-- 撤销通知 -->
+            <div class="mb-3">
+                <label class="form-label" for="xyi_verify_template_revoke"><?php echo lang('xyi_verify_setting_template_revoke');?></label>
+                <textarea name="template_revoke" id="xyi_verify_template_revoke" class="form-control" rows="3"><?php echo esc_html($settings['templates']['revoke']);?></textarea>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提交按钮 -->
+    <button type="submit" class="btn btn-primary"><?php echo lang('save');?></button>
+
+</form>
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>

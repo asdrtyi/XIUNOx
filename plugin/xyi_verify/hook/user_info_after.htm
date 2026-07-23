@@ -1,0 +1,27 @@
+<?php
+// 个人中心认证状态展示：已通过显示认证图标 + 名称，待审核/已拒绝显示状态徽章
+$targetUid = isset($user['uid']) ? intval($user['uid']) : (isset($uid) ? intval($uid) : 0);
+if ($targetUid > 0) {
+    $status = XyiVerifyService::getUserStatus($targetUid);
+    if ($status['status'] == 'approved' && !empty($status['type'])) {
+        $t = $status['type'];
+        $typeName  = isset($t['name']) ? $t['name'] : '';
+        $iconType  = isset($t['icon_type']) ? intval($t['icon_type']) : 1;
+        $iconValue = isset($t['icon_value']) ? $t['icon_value'] : '';
+        echo '<span class="xyi-verify-status-approved">';
+        echo '<span class="xyi-verify-badge ms-1" data-bs-toggle="tooltip" data-bs-placement="top" title="' . esc_attr($typeName) . '">';
+        if ($iconType === 2 && !empty($iconValue)) {
+            echo '<img src="' . esc_attr($iconValue) . '" alt="' . esc_attr($typeName) . '" class="xyi-verify-icon-img">';
+        } elseif (!empty($iconValue)) {
+            echo '<i class="ti ti-' . esc_attr($iconValue) . ' xyi-verify-icon"></i>';
+        }
+        echo '</span>';
+        echo '<span class="badge bg-success ms-1">' . esc_html($typeName) . '</span>';
+        echo '</span>';
+    } elseif ($status['status'] == 'pending') {
+        echo '<span class="badge bg-warning ms-1">' . esc_html(lang('xyi_verify_status_pending')) . '</span>';
+    } elseif ($status['status'] == 'rejected') {
+        echo '<span class="badge bg-danger ms-1">' . esc_html(lang('xyi_verify_status_rejected')) . '</span>';
+    }
+}
+?>

@@ -1,0 +1,19 @@
+<?php
+// 回帖列表用户名后认证标识（使用静态缓存避免 N+1）
+if (!empty($post['uid'])) {
+    $verify = XyiVerifyService::getUserVerifyCached(intval($post['uid']));
+    if (!empty($verify) && !empty($verify['type']) && !empty($verify['type']['enable'])) {
+        $t = $verify['type'];
+        $typeName  = isset($t['name']) ? $t['name'] : '';
+        $iconType  = isset($t['icon_type']) ? intval($t['icon_type']) : 1;
+        $iconValue = isset($t['icon_value']) ? $t['icon_value'] : '';
+        echo '<span class="xyi-verify-badge ms-1" data-bs-toggle="tooltip" data-bs-placement="top" title="' . esc_attr($typeName) . '">';
+        if ($iconType === 2 && !empty($iconValue)) {
+            echo '<img src="' . esc_attr($iconValue) . '" alt="' . esc_attr($typeName) . '" class="xyi-verify-icon-img">';
+        } elseif (!empty($iconValue)) {
+            echo '<i class="ti ti-' . esc_attr($iconValue) . ' xyi-verify-icon"></i>';
+        }
+        echo '</span>';
+    }
+}
+?>

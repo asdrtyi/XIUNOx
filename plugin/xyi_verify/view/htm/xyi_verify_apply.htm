@@ -1,0 +1,63 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm'); ?>
+
+<div class="container py-3">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <h3 class="mb-3"><?php echo esc_html(lang('xyi_verify_apply_title')); ?></h3>
+
+            <div class="card x-card">
+                <div class="card-body">
+                    <?php if (empty($perm['allowed'])): ?>
+                        <div class="alert alert-warning mb-0" role="alert">
+                            <?php echo esc_html($perm['message']); ?>
+                        </div>
+                    <?php else: ?>
+                        <form method="post" action="<?php echo esc_attr(route_url('xyi_verify_apply', array())); ?>">
+                            <?php echo CsrfService::input(); ?>
+
+                            <div class="mb-3">
+                                <label class="form-label"><?php echo esc_html(lang('xyi_verify_apply_type')); ?> <span class="text-danger">*</span></label>
+                                <?php if (empty($types)): ?>
+                                    <div class="alert alert-info mb-0"><?php echo esc_html(lang('xyi_verify_none')); ?></div>
+                                <?php else: ?>
+                                    <?php foreach ($types as $t): ?>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="type_id" id="xyi_verify_type_<?php echo intval($t['id']); ?>" value="<?php echo intval($t['id']); ?>" required>
+                                            <label class="form-check-label" for="xyi_verify_type_<?php echo intval($t['id']); ?>">
+                                                <strong><?php echo esc_html($t['name']); ?></strong>
+                                                <?php if (!empty($t['description'])): ?>
+                                                    <span class="text-muted small d-block"><?php echo esc_html($t['description']); ?></span>
+                                                <?php endif; ?>
+                                            </label>
+                                        </div>
+                                    <?php endforeach; ?>
+                                <?php endif; ?>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="xyi_verify_real_name" class="form-label"><?php echo esc_html(lang('xyi_verify_real_name')); ?> <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="xyi_verify_real_name" name="real_name" required maxlength="64" value="">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="xyi_verify_contact" class="form-label"><?php echo esc_html(lang('xyi_verify_contact')); ?> <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="xyi_verify_contact" name="contact" required maxlength="128" value="">
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="xyi_verify_materials" class="form-label"><?php echo esc_html(lang('xyi_verify_materials')); ?></label>
+                                <textarea class="form-control" id="xyi_verify_materials" name="materials" rows="5" placeholder="证件号 / 作品链接等"></textarea>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary"<?php if (empty($types)): ?> disabled<?php endif; ?>>
+                                <?php echo esc_html(lang('xyi_verify_submit')); ?>
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm'); ?>

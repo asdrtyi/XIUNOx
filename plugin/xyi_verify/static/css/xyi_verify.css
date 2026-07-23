@@ -1,0 +1,9 @@
+/* xyi_verify 认证标识与表单样式 */
+.xyi-verify-badge { display: inline-flex; align-items: center; vertical-align: middle; cursor: help; }
+.xyi-verify-icon { font-size: 0.9em; color: #0d6efd; }
+.xyi-verify-icon-img { max-width: 16px; max-height: 16px; vertical-align: middle; }
+.xyi-verify-status-approved { display: inline-flex; align-items: center; }
+.xyi-verify-status-block { padding: 0.5rem 0; }
+.xyi-verify-apply-form .form-section { margin-bottom: 1rem; }
+.xyi-verify-materials-detail { display: none; margin-top: 0.5rem; padding: 0.75rem; background: #f8f9fa; border-radius: 0.375rem; }
+.xyi-verify-materials-detail.show { display: block; }

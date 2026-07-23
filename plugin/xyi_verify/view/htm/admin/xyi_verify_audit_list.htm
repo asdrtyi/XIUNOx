@@ -1,0 +1,357 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+
+<?php
+// JS 用的 URL 与文案（先 esc_js 再下发，避免内联属性双转义）
+$xyiVerifyJs = array(
+    'batchApproveUrl'   => url('admin-xyi_verify_audit-batch_approve'),
+    'batchRejectUrl'    => url('admin-xyi_verify_audit-batch_reject'),
+    'rejectUrl'         => url('admin-xyi_verify_audit-reject'),
+    'revokeUrl'         => url('admin-xyi_verify_audit-revoke'),
+    'noSelection'       => '请至少选择一条待审核记录',
+    'confirmApprove'    => lang('xyi_verify_audit_confirm_approve'),
+    'batchRejectTitle'  => lang('xyi_verify_audit_batch_reject'),
+    'rejectTitle'       => lang('xyi_verify_audit_reject'),
+    'revokeTitle'       => lang('xyi_verify_audit_revoke'),
+    'rejectReasonLabel' => lang('xyi_verify_audit_reject_reason'),
+    'revokeReasonLabel' => lang('xyi_verify_audit_revoke_reason'),
+);
+?>
+
+<div class="row">
+<div class="col-12">
+
+<!-- 顶部筛选表单 -->
+<div class="card x-card mb-3">
+    <div class="card-body">
+        <form method="get" action="<?php echo url('admin-xyi_verify_audit-list'); ?>" class="row g-2 align-items-end">
+            <div class="col-auto">
+                <label class="form-label"><?php echo lang('xyi_verify_audit_filter_type'); ?></label>
+                <select name="type_id" class="form-select">
+                    <option value="" <?php echo $filterTypeId === '' ? 'selected' : ''; ?>><?php echo lang('xyi_verify_audit_filter_all'); ?></option>
+                    <?php foreach ($types as $tid => $type) { ?>
+                    <option value="<?php echo intval($tid); ?>" <?php echo $filterTypeId !== '' && intval($filterTypeId) === intval($tid) ? 'selected' : ''; ?>><?php echo esc_html($type['name']); ?></option>
+                    <?php } ?>
+                </select>
+            </div>
+            <div class="col-auto">
+                <label class="form-label"><?php echo lang('xyi_verify_audit_filter_status'); ?></label>
+                <select name="status" class="form-select">
+                    <option value="" <?php echo $filterStatus === '' ? 'selected' : ''; ?>><?php echo lang('xyi_verify_audit_filter_all'); ?></option>
+                    <option value="0" <?php echo $filterStatus === '0' ? 'selected' : ''; ?>><?php echo lang('xyi_verify_status_pending'); ?></option>
+                    <option value="1" <?php echo $filterStatus === '1' ? 'selected' : ''; ?>><?php echo lang('xyi_verify_status_approved'); ?></option>
+                    <option value="2" <?php echo $filterStatus === '2' ? 'selected' : ''; ?>><?php echo lang('xyi_verify_status_rejected'); ?></option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <label class="form-label"><?php echo lang('xyi_verify_audit_filter_keyword'); ?></label>
+                <input type="text" name="keyword" class="form-control" value="<?php echo esc_attr($filterKeyword); ?>" placeholder="<?php echo esc_attr(lang('xyi_verify_audit_filter_keyword')); ?>">
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-search"></i> 筛选
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 列表卡片 -->
+<div class="card x-card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><?php echo lang('xyi_verify_audit_title'); ?>
+            <span class="badge bg-secondary ms-1"><?php echo intval($total); ?></span>
+        </h5>
+        <div>
+            <button type="button" class="btn btn-success btn-sm" onclick="xyiVerifyBatchApprove()">
+                <i class="ti ti-check"></i> <?php echo lang('xyi_verify_audit_batch_approve'); ?>
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="xyiVerifyBatchReject()">
+                <i class="ti ti-x"></i> <?php echo lang('xyi_verify_audit_batch_reject'); ?>
+            </button>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th style="width:36px;">
+                        <input type="checkbox" id="xyi_verify_select_all" onclick="xyiVerifySelectAll(this)">
+                    </th>
+                    <th><?php echo lang('xyi_verify_audit_applicant'); ?></th>
+                    <th><?php echo lang('xyi_verify_apply_type'); ?></th>
+                    <th><?php echo lang('xyi_verify_audit_apply_time'); ?></th>
+                    <th><?php echo lang('xyi_verify_audit_materials'); ?></th>
+                    <th><?php echo lang('xyi_verify_audit_result'); ?></th>
+                    <th><?php echo lang('xyi_verify_audit_auditor'); ?></th>
+                    <th><?php echo lang('xyi_verify_operation'); ?></th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php if (empty($list)) { ?>
+                <tr><td colspan="8" class="text-center text-muted py-4"><?php echo lang('xyi_verify_none'); ?></td></tr>
+            <?php } else { foreach ($list as $row) {
+                $appUid      = intval($row['uid']);
+                $appUser     = !empty($users[$appUid]) ? $users[$appUid] : array();
+                $appName     = !empty($appUser['display_name']) ? $appUser['display_name'] : ('UID:' . $appUid);
+                $appAvatar   = !empty($appUser['avatar_url']) ? $appUser['avatar_url'] : '';
+                $typeId      = intval($row['type_id']);
+                $typeName    = !empty($types[$typeId]['name']) ? $types[$typeId]['name'] : '-';
+                $matFull     = isset($row['materials']) ? $row['materials'] : '';
+                $matShort    = function_exists('mb_substr') ? mb_substr($matFull, 0, 50) : substr($matFull, 0, 50);
+                $matNeeds    = strlen($matFull) > 50;
+                $status      = intval($row['status']);
+                $auditorUid  = intval($row['auditor_uid']);
+                $auditorUser = !empty($users[$auditorUid]) ? $users[$auditorUid] : array();
+                $auditorName = !empty($auditorUser['display_name']) ? $auditorUser['display_name'] : '';
+            ?>
+                <tr>
+                    <td>
+                        <?php if ($status === 0) { ?>
+                        <input type="checkbox" name="ids[]" class="xyi_verify_row_cb" value="<?php echo intval($row['id']); ?>">
+                        <?php } else { ?>
+                        <input type="checkbox" class="xyi_verify_row_cb" disabled>
+                        <?php } ?>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <?php if (!empty($appAvatar)) { ?>
+                            <img src="<?php echo esc_attr($appAvatar); ?>" alt="" class="rounded-circle me-2" width="28" height="28">
+                            <?php } else { ?>
+                            <i class="ti ti-user-circle me-2" style="font-size:28px;"></i>
+                            <?php } ?>
+                            <span><?php echo esc_html($appName); ?></span>
+                        </div>
+                    </td>
+                    <td><?php echo esc_html($typeName); ?></td>
+                    <td><span class="small text-muted"><?php echo !empty($row['apply_time']) ? esc_html(date('Y-m-d H:i', intval($row['apply_time']))) : '-'; ?></span></td>
+                    <td>
+                        <div class="xyi_verify_mat" data-state="short">
+                            <div class="xyi_verify_mat_short small text-muted"><?php echo esc_html($matShort); if ($matNeeds) { ?>…<?php } ?></div>
+                            <div class="xyi_verify_mat_full d-none">
+                                <div class="small"><strong><?php echo lang('xyi_verify_real_name'); ?>:</strong> <?php echo esc_html(isset($row['real_name']) ? $row['real_name'] : ''); ?></div>
+                                <div class="small"><strong><?php echo lang('xyi_verify_contact'); ?>:</strong> <?php echo esc_html(isset($row['contact']) ? $row['contact'] : ''); ?></div>
+                                <div class="small mt-1"><?php echo esc_html($matFull); ?></div>
+                            </div>
+                            <button type="button" class="btn btn-link btn-sm py-0 px-1" onclick="xyiVerifyToggleMat(this)"><?php echo lang('xyi_verify_audit_view_detail'); ?></button>
+                        </div>
+                    </td>
+                    <td>
+                        <?php if ($status === 0) { ?>
+                        <span class="badge bg-warning text-dark"><?php echo lang('xyi_verify_status_pending'); ?></span>
+                        <?php } elseif ($status === 1) { ?>
+                        <span class="badge bg-success"><?php echo lang('xyi_verify_status_approved'); ?></span>
+                        <?php } elseif ($status === 2) { ?>
+                        <span class="badge bg-danger"><?php echo lang('xyi_verify_status_rejected'); ?></span>
+                        <?php } ?>
+                        <?php if ($status === 2 && !empty($row['reason'])) { ?>
+                        <div class="small text-muted mt-1"><?php echo esc_html($row['reason']); ?></div>
+                        <?php } ?>
+                    </td>
+                    <td>
+                        <?php if ($status === 0) { ?>
+                        <span class="text-muted">-</span>
+                        <?php } else { ?>
+                        <div class="small"><?php echo esc_html($auditorName ? $auditorName : '-'); ?></div>
+                        <div class="small text-muted"><?php echo !empty($row['audit_time']) ? esc_html(date('Y-m-d H:i', intval($row['audit_time']))) : '-'; ?></div>
+                        <?php } ?>
+                    </td>
+                    <td>
+                        <?php if ($status === 0) { ?>
+                        <form method="post" action="<?php echo url('admin-xyi_verify_audit-approve'); ?>" class="d-inline" onsubmit="return confirm(xyiVerifyCfg.confirmApprove)">
+                            <?php echo CsrfService::input(); ?>
+                            <input type="hidden" name="apply_id" value="<?php echo intval($row['id']); ?>">
+                            <button type="submit" class="btn btn-success btn-sm">
+                                <i class="ti ti-check"></i> <?php echo lang('xyi_verify_audit_approve'); ?>
+                            </button>
+                        </form>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="xyiVerifyOpenReasonModal('reject', xyiVerifyCfg.rejectTitle, xyiVerifyCfg.rejectReasonLabel, <?php echo intval($row['id']); ?>)">
+                            <i class="ti ti-x"></i> <?php echo lang('xyi_verify_audit_reject'); ?>
+                        </button>
+                        <?php } elseif ($status === 1) { ?>
+                        <button type="button" class="btn btn-warning btn-sm" onclick="xyiVerifyOpenReasonModal('revoke', xyiVerifyCfg.revokeTitle, xyiVerifyCfg.revokeReasonLabel, <?php echo intval($row['uid']); ?>)">
+                            <i class="ti ti-ban"></i> <?php echo lang('xyi_verify_audit_revoke'); ?>
+                        </button>
+                        <?php } else { ?>
+                        <span class="text-muted">-</span>
+                        <?php } ?>
+                    </td>
+                </tr>
+            <?php } } ?>
+            </tbody>
+        </table>
+        </div>
+    </div>
+</div>
+
+<!-- 分页 -->
+<?php if (!empty($pagination)) { ?>
+<div class="mt-3"><?php echo $pagination; ?></div>
+<?php } ?>
+
+</div>
+</div>
+
+<!-- 隐藏批量操作表单（避免与行内表单嵌套） -->
+<form id="xyi_verify_batch_form" method="post" action="">
+    <?php echo CsrfService::input(); ?>
+    <input type="hidden" name="reason" id="xyi_verify_batch_reason" value="">
+    <div id="xyi_verify_batch_ids_container"></div>
+</form>
+
+<!-- 隐藏理由表单（单条拒绝 / 撤销） -->
+<form id="xyi_verify_reason_form" method="post" action="">
+    <?php echo CsrfService::input(); ?>
+    <input type="hidden" name="apply_id" value="0">
+    <input type="hidden" name="uid" value="0">
+    <input type="hidden" name="reason" value="">
+</form>
+
+<!-- 理由输入弹窗（拒绝 / 批量拒绝 / 撤销 共用） -->
+<div class="modal fade" id="xyi_verify_reason_modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="xyi_verify_reason_modal_title"><?php echo lang('xyi_verify_audit_reject'); ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <label class="form-label" id="xyi_verify_reason_label"><?php echo lang('xyi_verify_audit_reject_reason'); ?></label>
+                <textarea id="xyi_verify_reason_input" class="form-control" rows="3"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" id="xyi_verify_reason_confirm">
+                    <i class="ti ti-check"></i> 确认
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 配置下发（已 esc_js）
+var xyiVerifyCfg = {
+    batchApproveUrl: '<?php echo esc_js($xyiVerifyJs['batchApproveUrl']); ?>',
+    batchRejectUrl:  '<?php echo esc_js($xyiVerifyJs['batchRejectUrl']); ?>',
+    rejectUrl:       '<?php echo esc_js($xyiVerifyJs['rejectUrl']); ?>',
+    revokeUrl:       '<?php echo esc_js($xyiVerifyJs['revokeUrl']); ?>',
+    noSelection:     '<?php echo esc_js($xyiVerifyJs['noSelection']); ?>',
+    confirmApprove:  '<?php echo esc_js($xyiVerifyJs['confirmApprove']); ?>',
+    batchRejectTitle:'<?php echo esc_js($xyiVerifyJs['batchRejectTitle']); ?>',
+    rejectTitle:     '<?php echo esc_js($xyiVerifyJs['rejectTitle']); ?>',
+    revokeTitle:     '<?php echo esc_js($xyiVerifyJs['revokeTitle']); ?>',
+    rejectReasonLabel:'<?php echo esc_js($xyiVerifyJs['rejectReasonLabel']); ?>',
+    revokeReasonLabel:'<?php echo esc_js($xyiVerifyJs['revokeReasonLabel']); ?>'
+};
+
+// 全选 / 反选（仅可选行）
+function xyiVerifySelectAll(src) {
+    var cbs = document.querySelectorAll('.xyi_verify_row_cb');
+    for (var i = 0; i < cbs.length; i++) {
+        if (!cbs[i].disabled) { cbs[i].checked = src.checked; }
+    }
+}
+
+// 收集已勾选 id
+function xyiVerifyCollectIds() {
+    var cbs = document.querySelectorAll('.xyi_verify_row_cb:checked');
+    var ids = [];
+    for (var i = 0; i < cbs.length; i++) { ids.push(cbs[i].value); }
+    return ids;
+}
+
+// 向批量表单注入 ids 隐藏域
+function xyiVerifyFillBatchIds(form, ids) {
+    var box = document.getElementById('xyi_verify_batch_ids_container');
+    box.innerHTML = '';
+    for (var i = 0; i < ids.length; i++) {
+        var input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = 'ids[]';
+        input.value = ids[i];
+        box.appendChild(input);
+    }
+}
+
+// 批量通过
+function xyiVerifyBatchApprove() {
+    var ids = xyiVerifyCollectIds();
+    if (ids.length === 0) { alert(xyiVerifyCfg.noSelection); return; }
+    if (!confirm(xyiVerifyCfg.confirmApprove)) { return; }
+    var form = document.getElementById('xyi_verify_batch_form');
+    form.action = xyiVerifyCfg.batchApproveUrl;
+    xyiVerifyFillBatchIds(form, ids);
+    document.getElementById('xyi_verify_batch_reason').value = '';
+    form.submit();
+}
+
+// 批量拒绝（打开理由弹窗）
+function xyiVerifyBatchReject() {
+    var ids = xyiVerifyCollectIds();
+    if (ids.length === 0) { alert(xyiVerifyCfg.noSelection); return; }
+    xyiVerifyOpenReasonModal('batch-reject', xyiVerifyCfg.batchRejectTitle, xyiVerifyCfg.rejectReasonLabel, 0);
+}
+
+// 资料展开 / 收起
+function xyiVerifyToggleMat(btn) {
+    var wrap = btn.parentNode;
+    var shortEl = wrap.querySelector('.xyi_verify_mat_short');
+    var fullEl = wrap.querySelector('.xyi_verify_mat_full');
+    if (wrap.getAttribute('data-state') === 'short') {
+        if (shortEl) { shortEl.classList.add('d-none'); }
+        if (fullEl) { fullEl.classList.remove('d-none'); }
+        wrap.setAttribute('data-state', 'full');
+    } else {
+        if (shortEl) { shortEl.classList.remove('d-none'); }
+        if (fullEl) { fullEl.classList.add('d-none'); }
+        wrap.setAttribute('data-state', 'short');
+    }
+}
+
+// 理由弹窗状态
+var xyiVerifyReasonModal = null;
+var xyiVerifyReasonMode = '';
+var xyiVerifyStoredId = 0;
+
+function xyiVerifyOpenReasonModal(mode, title, label, id) {
+    xyiVerifyReasonMode = mode;
+    xyiVerifyStoredId = id;
+    document.getElementById('xyi_verify_reason_modal_title').textContent = title;
+    document.getElementById('xyi_verify_reason_label').textContent = label;
+    document.getElementById('xyi_verify_reason_input').value = '';
+    if (!xyiVerifyReasonModal) {
+        xyiVerifyReasonModal = new bootstrap.Modal(document.getElementById('xyi_verify_reason_modal'));
+    }
+    xyiVerifyReasonModal.show();
+}
+
+// 弹窗确认提交
+document.getElementById('xyi_verify_reason_confirm').addEventListener('click', function () {
+    var reason = document.getElementById('xyi_verify_reason_input').value;
+    if (xyiVerifyReasonMode === 'batch-reject') {
+        var ids = xyiVerifyCollectIds();
+        if (ids.length === 0) { alert(xyiVerifyCfg.noSelection); return; }
+        var batchForm = document.getElementById('xyi_verify_batch_form');
+        batchForm.action = xyiVerifyCfg.batchRejectUrl;
+        xyiVerifyFillBatchIds(batchForm, ids);
+        document.getElementById('xyi_verify_batch_reason').value = reason;
+        batchForm.submit();
+    } else {
+        var form = document.getElementById('xyi_verify_reason_form');
+        form.querySelector('input[name="reason"]').value = reason;
+        if (xyiVerifyReasonMode === 'reject') {
+            form.action = xyiVerifyCfg.rejectUrl;
+            form.querySelector('input[name="apply_id"]').value = xyiVerifyStoredId;
+            form.querySelector('input[name="uid"]').value = 0;
+        } else if (xyiVerifyReasonMode === 'revoke') {
+            form.action = xyiVerifyCfg.revokeUrl;
+            form.querySelector('input[name="uid"]').value = xyiVerifyStoredId;
+            form.querySelector('input[name="apply_id"]').value = 0;
+        }
+        form.submit();
+    }
+});
+</script>
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>

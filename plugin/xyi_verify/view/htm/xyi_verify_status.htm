@@ -1,0 +1,83 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm'); ?>
+
+<div class="container py-3">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <h3 class="mb-3"><?php echo esc_html(lang('xyi_verify_my_verify')); ?></h3>
+
+            <div class="card x-card">
+                <div class="card-body">
+                    <?php
+                    $st       = isset($status['status']) ? $status['status'] : 'none';
+                    $typeName = isset($status['type_name']) ? $status['type_name'] : '';
+                    $reason   = isset($status['reason']) ? $status['reason'] : '';
+                    $type     = isset($status['type']) && is_array($status['type']) ? $status['type'] : array();
+                    $iconType = isset($type['icon_type']) ? intval($type['icon_type']) : 1;
+                    $iconVal  = isset($type['icon_value']) ? $type['icon_value'] : '';
+                    ?>
+
+                    <div class="mb-3">
+                        <?php
+                        $badgeClass = 'bg-secondary';
+                        $badgeText  = lang('xyi_verify_status_none');
+                        if ($st == 'pending') {
+                            $badgeClass = 'bg-warning text-dark';
+                            $badgeText  = lang('xyi_verify_status_pending');
+                        } elseif ($st == 'approved') {
+                            $badgeClass = 'bg-success';
+                            $badgeText  = lang('xyi_verify_status_approved');
+                        } elseif ($st == 'rejected') {
+                            $badgeClass = 'bg-danger';
+                            $badgeText  = lang('xyi_verify_status_rejected');
+                        }
+                        ?>
+                        <span class="badge <?php echo $badgeClass; ?>"><?php echo esc_html($badgeText); ?></span>
+                    </div>
+
+                    <?php if ($st == 'none'): ?>
+                        <p class="text-muted mb-3"><?php echo esc_html(lang('xyi_verify_status_none')); ?></p>
+                        <a href="<?php echo esc_attr(route_url('xyi_verify_apply', array())); ?>" class="btn btn-primary">
+                            <?php echo esc_html(lang('xyi_verify_apply')); ?>
+                        </a>
+
+                    <?php elseif ($st == 'pending'): ?>
+                        <p class="mb-1"><?php echo esc_html(lang('xyi_verify_apply_type')); ?>：
+                            <strong><?php echo esc_html($typeName); ?></strong>
+                        </p>
+                        <p class="text-muted mb-0"><?php echo esc_html(lang('xyi_verify_pending_apply')); ?></p>
+
+                    <?php elseif ($st == 'approved'): ?>
+                        <p class="mb-2"><?php echo esc_html(lang('xyi_verify_apply_type')); ?>：
+                            <strong>
+                                <?php if ($iconType == 1 && $iconVal): ?>
+                                    <i class="ti ti-<?php echo esc_attr($iconVal); ?>" title="<?php echo esc_attr($typeName); ?>"></i>
+                                <?php elseif ($iconVal): ?>
+                                    <img src="<?php echo esc_attr($iconVal); ?>" alt="<?php echo esc_attr($typeName); ?>" title="<?php echo esc_attr($typeName); ?>" style="height: 1.2em; vertical-align: -0.125em;">
+                                <?php endif; ?>
+                                <?php echo esc_html($typeName); ?>
+                            </strong>
+                        </p>
+                        <p class="text-success mb-0"><?php echo esc_html(lang('xyi_verify_already_verified')); ?></p>
+
+                    <?php elseif ($st == 'rejected'): ?>
+                        <p class="mb-2"><?php echo esc_html(lang('xyi_verify_apply_type')); ?>：
+                            <strong><?php echo esc_html($typeName); ?></strong>
+                        </p>
+                        <?php if ($reason !== ''): ?>
+                            <div class="alert alert-danger">
+                                <strong><?php echo esc_html(lang('xyi_verify_rejected_reason')); ?>：</strong>
+                                <?php echo esc_html($reason); ?>
+                            </div>
+                        <?php endif; ?>
+                        <a href="<?php echo esc_attr(route_url('xyi_verify_apply', array())); ?>" class="btn btn-primary">
+                            <?php echo esc_html(lang('xyi_verify_reapply')); ?>
+                        </a>
+
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm'); ?>

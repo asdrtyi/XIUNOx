@@ -1,0 +1,152 @@
+<?php include _include(ADMIN_PATH.'view/htm/header.inc.htm');?>
+
+<?php
+$is_edit     = intval($type['id']) > 0;
+$form_action = $is_edit ? url('admin-xyi_verify_type-edit-' . intval($type['id'])) : url('admin-xyi_verify_type-add');
+$back_url    = url('admin-xyi_verify_type');
+$page_title  = $is_edit ? lang('xyi_verify_type_edit') : lang('xyi_verify_type_add');
+$icon_type   = intval($type['icon_type']);
+$icon_value  = isset($type['icon_value']) ? $type['icon_value'] : '';
+$enable_val  = intval($type['enable']);
+?>
+
+<!-- 顶部导航标签：配置 / 认证类型 / 认证审核 -->
+<ul class="nav nav-tabs mb-4">
+    <li class="nav-item">
+        <a class="nav-link" href="<?php echo admin_plugin_setting_url('xyi_verify');?>">
+            <?php echo lang('xyi_verify_setting_title');?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link active" href="<?php echo url('admin-xyi_verify_type');?>">
+            <?php echo lang('xyi_verify_type_manage');?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link" href="<?php echo url('admin-xyi_verify_audit');?>">
+            <?php echo lang('xyi_verify_audit_manage');?>
+        </a>
+    </li>
+</ul>
+
+<!-- 添加/编辑表单 -->
+<div class="card x-card">
+    <div class="card-header">
+        <h3 class="card-title mb-0"><?php echo $page_title;?></h3>
+    </div>
+    <div class="card-body">
+        <form method="post" action="<?php echo esc_attr($form_action);?>">
+            <?php echo CsrfService::input();?>
+
+            <div class="mb-3">
+                <label class="form-label" for="xyi_type_name">
+                    <?php echo lang('xyi_verify_type_name');?><span class="text-danger ms-1">*</span>
+                </label>
+                <input type="text" class="form-control" id="xyi_type_name" name="name" value="<?php echo esc_attr($type['name']);?>" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label d-block"><?php echo lang('xyi_verify_type_icon');?><span class="text-danger ms-1">*</span></label>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="icon_type" id="xyi_icon_type_1" value="1"<?php echo $icon_type === 1 ? ' checked' : '';?> data-hint="<?php echo esc_attr(lang('xyi_verify_setting_icon_tabler'));?>" data-placeholder="user-check">
+                    <label class="form-check-label" for="xyi_icon_type_1"><?php echo lang('xyi_verify_setting_icon_tabler');?></label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="icon_type" id="xyi_icon_type_2" value="2"<?php echo $icon_type === 2 ? ' checked' : '';?> data-hint="<?php echo esc_attr(lang('xyi_verify_setting_icon_image'));?>" data-placeholder="https://example.com/icon.png">
+                    <label class="form-check-label" for="xyi_icon_type_2"><?php echo lang('xyi_verify_setting_icon_image');?></label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="xyi_icon_value"><?php echo lang('xyi_verify_type_icon');?><span class="text-danger ms-1">*</span></label>
+                <input type="text" class="form-control" id="xyi_icon_value" name="icon_value" value="<?php echo esc_attr($icon_value);?>" required>
+                <div class="form-text" id="xyi_icon_value_hint"></div>
+                <div class="mt-2 d-flex align-items-center" style="min-height:32px">
+                    <span class="text-muted me-2" style="font-size:12px"><?php echo lang('xyi_verify_type_icon');?>:</span>
+                    <div id="xyi_icon_preview"></div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="xyi_type_desc"><?php echo lang('xyi_verify_type_desc');?></label>
+                <textarea class="form-control" id="xyi_type_desc" name="description" rows="3"><?php echo esc_html($type['description']);?></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="xyi_type_enable"><?php echo lang('xyi_verify_type_enable');?></label>
+                <select class="form-select" id="xyi_type_enable" name="enable">
+                    <option value="1"<?php echo $enable_val === 1 ? ' selected' : '';?>><?php echo lang('xyi_verify_type_enabled');?></option>
+                    <option value="0"<?php echo $enable_val === 0 ? ' selected' : '';?>><?php echo lang('xyi_verify_type_disabled');?></option>
+                </select>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-device-floppy me-1"></i><?php echo lang('save');?>
+                </button>
+                <a href="<?php echo esc_attr($back_url);?>" class="btn btn-outline-secondary">
+                    <i class="ti ti-arrow-left me-1"></i><?php echo lang('xyi_verify_type_manage');?>
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+(function() {
+    var radios   = document.querySelectorAll('input[name="icon_type"]');
+    var input    = document.getElementById('xyi_icon_value');
+    var preview  = document.getElementById('xyi_icon_preview');
+    var hint     = document.getElementById('xyi_icon_value_hint');
+
+    function getChecked() {
+        for (var i = 0; i < radios.length; i++) {
+            if (radios[i].checked) { return radios[i]; }
+        }
+        return radios.length ? radios[0] : null;
+    }
+
+    function currentType() {
+        var el = getChecked();
+        return el ? parseInt(el.value, 10) : 1;
+    }
+
+    function updateHint() {
+        var el = getChecked();
+        if (!el || !hint) { return; }
+        hint.textContent = el.getAttribute('data-hint') || '';
+        if (input) { input.placeholder = el.getAttribute('data-placeholder') || ''; }
+    }
+
+    function updatePreview() {
+        if (!preview) { return; }
+        preview.innerHTML = '';
+        var v = input ? input.value.trim() : '';
+        if (!v) { return; }
+        if (currentType() === 2) {
+            var img = document.createElement('img');
+            img.src = v;
+            img.style.maxWidth = '24px';
+            img.style.maxHeight = '24px';
+            img.alt = '';
+            img.onerror = function() { preview.innerHTML = ''; };
+            preview.appendChild(img);
+        } else {
+            var icon = document.createElement('i');
+            icon.className = 'ti ti-' + v;
+            icon.style.fontSize = '24px';
+            preview.appendChild(icon);
+        }
+    }
+
+    for (var i = 0; i < radios.length; i++) {
+        radios[i].addEventListener('change', function() { updateHint(); updatePreview(); });
+    }
+    if (input) { input.addEventListener('input', updatePreview); }
+
+    updateHint();
+    updatePreview();
+})();
+</script>
+
+<?php include _include(ADMIN_PATH.'view/htm/footer.inc.htm');?>

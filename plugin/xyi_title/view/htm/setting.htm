@@ -1,0 +1,492 @@
+<?php
+// Active tab detection (default: types)
+$xyi_title_active_tab = param('tab', 'types');
+$xyi_title_tab_types_active     = ($xyi_title_active_tab === 'types')     ? ' active' : '';
+$xyi_title_tab_review_active    = ($xyi_title_active_tab === 'review')    ? ' active' : '';
+$xyi_title_tab_settings_active  = ($xyi_title_active_tab === 'settings')  ? ' active' : '';
+$xyi_title_tab_templates_active = ($xyi_title_active_tab === 'templates') ? ' active' : '';
+
+// Form data for add/edit type (defaults; merged with edit target when editing)
+$xyi_title_form_type = [
+    'id'               => 0,
+    'name'             => '',
+    'color_type'       => 0,
+    'color_main'       => '#000000',
+    'color_end'        => '#FFFFFF',
+    'gradient_direction' => '90deg',
+    'icon'             => '',
+    'description'      => '',
+    'enabled'          => 1,
+    'display_order'    => 0,
+];
+if (!empty($xyi_title_edit_type) && is_array($xyi_title_edit_type)) {
+    foreach ($xyi_title_edit_type as $k => $v) {
+        $xyi_title_form_type[$k] = $v;
+    }
+}
+
+// Guarded helper functions (prevent redefinition when template re-rendered)
+if (!function_exists('xyi_title_status_badge')) {
+    function xyi_title_status_badge($status) {
+        $status = intval($status);
+        if ($status === 1) return '<span class="badge bg-success">' . lang('xyi_title_status_approved') . '</span>';
+        if ($status === 2) return '<span class="badge bg-danger">' . lang('xyi_title_status_rejected') . '</span>';
+        return '<span class="badge bg-warning text-dark">' . lang('xyi_title_status_pending') . '</span>';
+    }
+}
+if (!function_exists('xyi_title_enabled_badge')) {
+    function xyi_title_enabled_badge($enabled) {
+        $enabled = intval($enabled);
+        if ($enabled === 1) return '<span class="badge bg-success">' . lang('xyi_title_type_enabled') . '</span>';
+        return '<span class="badge bg-secondary">' . lang('xyi_title_type_disabled') . '</span>';
+    }
+}
+if (!function_exists('xyi_title_fmt_time')) {
+    function xyi_title_fmt_time($ts) {
+        $ts = intval($ts);
+        return $ts > 0 ? date('Y-m-d H:i', $ts) : '-';
+    }
+}
+
+// Computed form values
+$xyi_title_form_id           = intval(isset($xyi_title_form_type['id']) ? $xyi_title_form_type['id'] : 0);
+$xyi_title_form_name         = isset($xyi_title_form_type['name']) ? $xyi_title_form_type['name'] : '';
+$xyi_title_form_color_type   = intval(isset($xyi_title_form_type['color_type']) ? $xyi_title_form_type['color_type'] : 0);
+$xyi_title_form_color_main   = isset($xyi_title_form_type['color_main']) ? $xyi_title_form_type['color_main'] : '#000000';
+$xyi_title_form_color_end    = isset($xyi_title_form_type['color_end']) ? $xyi_title_form_type['color_end'] : '#FFFFFF';
+$xyi_title_form_gradient_dir = isset($xyi_title_form_type['gradient_direction']) ? $xyi_title_form_type['gradient_direction'] : '90deg';
+$xyi_title_form_icon         = isset($xyi_title_form_type['icon']) ? $xyi_title_form_type['icon'] : '';
+$xyi_title_form_description  = isset($xyi_title_form_type['description']) ? $xyi_title_form_type['description'] : '';
+$xyi_title_form_enabled      = intval(isset($xyi_title_form_type['enabled']) ? $xyi_title_form_type['enabled'] : 1);
+$xyi_title_form_order        = intval(isset($xyi_title_form_type['display_order']) ? $xyi_title_form_type['display_order'] : 0);
+$xyi_title_is_gradient       = ($xyi_title_form_color_type === 1);
+
+// Settings values
+$xyi_title_set_enabled     = !empty($xyi_title_settings['enabled']);
+$xyi_title_set_show_thread = !empty($xyi_title_settings['show_thread']);
+$xyi_title_set_show_post   = !empty($xyi_title_settings['show_post']);
+$xyi_title_set_position    = isset($xyi_title_settings['position']) ? $xyi_title_settings['position'] : 'after';
+$xyi_title_set_min_credits = intval(isset($xyi_title_settings['min_credits']) ? $xyi_title_settings['min_credits'] : 0);
+$xyi_title_set_allow_gids  = isset($xyi_title_settings['allow_gids']) && is_array($xyi_title_settings['allow_gids']) ? $xyi_title_settings['allow_gids'] : [];
+$xyi_title_set_tpl_approve = isset($xyi_title_settings['tpl_approve']) ? $xyi_title_settings['tpl_approve'] : '';
+$xyi_title_set_tpl_reject  = isset($xyi_title_settings['tpl_reject'])  ? $xyi_title_settings['tpl_reject']  : '';
+
+$xyi_title_base_url = admin_plugin_setting_url('xyi_title');
+?>
+<h2 class="mb-4"><i class="ti ti-medal"></i> <?php echo lang('xyi_title_name');?></h2>
+
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_title_tab_types_active;?>" href="<?php echo $xyi_title_base_url;?>?tab=types">
+            <i class="ti ti-tags"></i> <?php echo lang('xyi_title_admin_types');?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_title_tab_review_active;?>" href="<?php echo $xyi_title_base_url;?>?tab=review">
+            <i class="ti ti-clipboard-check"></i> <?php echo lang('xyi_title_admin_review');?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_title_tab_settings_active;?>" href="<?php echo $xyi_title_base_url;?>?tab=settings">
+            <i class="ti ti-settings"></i> <?php echo lang('xyi_title_admin_settings');?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_title_tab_templates_active;?>" href="<?php echo $xyi_title_base_url;?>?tab=templates">
+            <i class="ti ti-mail"></i> <?php echo lang('xyi_title_admin_templates');?>
+        </a>
+    </li>
+</ul>
+
+<?php /* ============================================================
+ * Tab 1: 称号类型管理
+ * ========================================================== */ ?>
+<?php if ($xyi_title_active_tab === 'types'): ?>
+
+<div class="card x-card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">
+            <i class="ti <?php echo $xyi_title_edit_id > 0 ? 'ti-edit' : 'ti-plus';?>"></i>
+            <?php echo $xyi_title_edit_id > 0 ? '编辑' . lang('xyi_title_type_name') : '新增' . lang('xyi_title_type_name');?>
+        </h5>
+    </div>
+    <div class="card-body">
+        <form method="post" action="<?php echo $xyi_title_base_url;?>?tab=types">
+            <?php echo CsrfService::input();?>
+            <input type="hidden" name="xyi_title_action" value="save_type">
+            <input type="hidden" name="id" value="<?php echo $xyi_title_form_id;?>">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="xyi_name"><?php echo lang('xyi_title_type_name');?><span class="text-danger">*</span></label>
+                    <input type="text" name="name" id="xyi_name" class="form-control" value="<?php echo esc_attr($xyi_title_form_name);?>" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="xyi_icon"><?php echo lang('xyi_title_type_icon');?></label>
+                    <input type="text" name="icon" id="xyi_icon" class="form-control" value="<?php echo esc_attr($xyi_title_form_icon);?>" placeholder="ti-trophy">
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label d-block"><?php echo lang('xyi_title_type_color');?></label>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="color_type" id="xyi_color_type_0" value="0" onchange="xyiToggleGradient()" <?php echo $xyi_title_form_color_type === 0 ? 'checked' : '';?>>
+                        <label class="form-check-label" for="xyi_color_type_0">纯色</label>
+                    </div>
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="color_type" id="xyi_color_type_1" value="1" onchange="xyiToggleGradient()" <?php echo $xyi_title_form_color_type === 1 ? 'checked' : '';?>>
+                        <label class="form-check-label" for="xyi_color_type_1">渐变</label>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="xyi_color_main">主色</label>
+                    <input type="color" name="color_main" id="xyi_color_main" class="form-control form-control-color" value="<?php echo esc_attr($xyi_title_form_color_main);?>">
+                </div>
+                <div class="col-md-3 xyi-gradient-only" style="<?php echo $xyi_title_is_gradient ? '' : 'display:none;';?>">
+                    <label class="form-label" for="xyi_color_end">结束色</label>
+                    <input type="color" name="color_end" id="xyi_color_end" class="form-control form-control-color" value="<?php echo esc_attr($xyi_title_form_color_end);?>">
+                </div>
+
+                <div class="col-md-6 xyi-gradient-only" style="<?php echo $xyi_title_is_gradient ? '' : 'display:none;';?>">
+                    <label class="form-label" for="xyi_gradient_direction">渐变方向</label>
+                    <select name="gradient_direction" id="xyi_gradient_direction" class="form-select">
+                        <option value="90deg"    <?php echo $xyi_title_form_gradient_dir === '90deg'    ? 'selected' : '';?>>90deg</option>
+                        <option value="45deg"    <?php echo $xyi_title_form_gradient_dir === '45deg'    ? 'selected' : '';?>>45deg</option>
+                        <option value="to right" <?php echo $xyi_title_form_gradient_dir === 'to right' ? 'selected' : '';?>>to right</option>
+                        <option value="to left"  <?php echo $xyi_title_form_gradient_dir === 'to left'  ? 'selected' : '';?>>to left</option>
+                        <option value="to bottom"<?php echo $xyi_title_form_gradient_dir === 'to bottom'? 'selected' : '';?>>to bottom</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label" for="xyi_display_order">排序</label>
+                    <input type="number" name="display_order" id="xyi_display_order" class="form-control" value="<?php echo $xyi_title_form_order;?>" min="0">
+                </div>
+                <div class="col-md-3 d-flex align-items-end">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="enabled" id="xyi_enabled" value="1" <?php echo $xyi_title_form_enabled === 1 ? 'checked' : '';?>>
+                        <label class="form-check-label" for="xyi_enabled"><?php echo lang('xyi_title_type_enabled');?></label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="xyi_description"><?php echo lang('xyi_title_type_desc');?></label>
+                    <input type="text" name="description" id="xyi_description" class="form-control" value="<?php echo esc_attr($xyi_title_form_description);?>">
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-device-floppy"></i> <?php echo lang('xyi_title_admin_save_ok');?>
+                </button>
+                <?php if ($xyi_title_edit_id > 0): ?>
+                <a href="<?php echo $xyi_title_base_url;?>?tab=types" class="btn btn-outline-secondary">
+                    <i class="ti ti-x"></i> 取消编辑
+                </a>
+                <?php endif; ?>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card x-card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="ti ti-list"></i> 已有称号类型</h5>
+    </div>
+    <div class="card-body">
+        <?php if (empty($xyi_title_types)): ?>
+        <div class="py-3 text-muted">暂无称号类型</div>
+        <?php else: ?>
+        <ul class="list-unstyled mb-0">
+            <?php foreach ($xyi_title_types as $t):
+                $xyi_title_t_id = intval($t['id']);
+            ?>
+            <li class="py-3">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <div>
+                        <div class="d-flex align-items-center gap-2">
+                            <?php echo XyiTitleService::renderHtml($t);?>
+                            <?php echo xyi_title_enabled_badge($t['enabled']);?>
+                            <span class="badge bg-light text-dark">排序: <?php echo intval($t['display_order']);?></span>
+                        </div>
+                        <?php if (!empty($t['description'])): ?>
+                        <div class="text-muted small mt-1"><?php echo esc_html($t['description']);?></div>
+                        <?php endif; ?>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="<?php echo $xyi_title_base_url;?>?edit_id=<?php echo $xyi_title_t_id;?>&tab=types" class="btn btn-sm btn-outline-primary">
+                            <i class="ti ti-edit"></i> 编辑
+                        </a>
+                        <button type="button" class="btn btn-sm btn-outline-danger" onclick="XN.confirm('确认删除？', function(){ document.getElementById('xyi-delete-form-<?php echo $xyi_title_t_id;?>').submit(); });">
+                            <i class="ti ti-trash"></i> 删除
+                        </button>
+                    </div>
+                </div>
+                <form id="xyi-delete-form-<?php echo $xyi_title_t_id;?>" method="post" action="<?php echo $xyi_title_base_url;?>?tab=types" style="display:none;">
+                    <?php echo CsrfService::input();?>
+                    <input type="hidden" name="xyi_title_action" value="delete_type">
+                    <input type="hidden" name="id" value="<?php echo $xyi_title_t_id;?>">
+                </form>
+            </li>
+            <?php endforeach; ?>
+        </ul>
+        <?php endif; ?>
+    </div>
+</div>
+
+<?php endif; /* end Tab 1 */ ?>
+
+
+<?php /* ============================================================
+ * Tab 2: 审核管理
+ * ========================================================== */ ?>
+<?php if ($xyi_title_active_tab === 'review'): ?>
+
+<div class="card x-card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="ti ti-filter"></i> 筛选</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" action="<?php echo $xyi_title_base_url;?>">
+            <input type="hidden" name="tab" value="review">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label">状态</label>
+                    <select name="status" class="form-select">
+                        <option value="-1" <?php echo $xyi_title_status_filter < 0 ? 'selected' : '';?>>全部</option>
+                        <option value="0"  <?php echo $xyi_title_status_filter === 0 ? 'selected' : '';?>><?php echo lang('xyi_title_status_pending');?></option>
+                        <option value="1"  <?php echo $xyi_title_status_filter === 1 ? 'selected' : '';?>><?php echo lang('xyi_title_status_approved');?></option>
+                        <option value="2"  <?php echo $xyi_title_status_filter === 2 ? 'selected' : '';?>><?php echo lang('xyi_title_status_rejected');?></option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">称号类型</label>
+                    <select name="type_filter" class="form-select">
+                        <option value="0" <?php echo $xyi_title_type_filter === 0 ? 'selected' : '';?>>全部</option>
+                        <?php foreach ($xyi_title_types as $t): ?>
+                        <option value="<?php echo intval($t['id']);?>" <?php echo $xyi_title_type_filter === intval($t['id']) ? 'selected' : '';?>><?php echo esc_html($t['name']);?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-search"></i> 筛选
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card x-card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="ti ti-list"></i> 申请列表（共 <?php echo intval($xyi_title_apply_total);?> 条）</h5>
+    </div>
+    <div class="card-body">
+        <?php if (empty($xyi_title_apply_list)): ?>
+        <div class="py-3 text-muted">暂无申请记录</div>
+        <?php else: ?>
+        <div class="table-responsive">
+            <table class="table table-borderless align-middle mb-0">
+                <thead>
+                    <tr class="text-muted small">
+                        <th><?php echo lang('xyi_title_admin_applicant');?></th>
+                        <th><?php echo lang('xyi_title_type_name');?></th>
+                        <th>申请理由</th>
+                        <th><?php echo lang('xyi_title_admin_apply_time');?></th>
+                        <th>状态</th>
+                        <th><?php echo lang('xyi_title_admin_reviewer');?></th>
+                        <th><?php echo lang('xyi_title_admin_review_time');?></th>
+                        <th><?php echo lang('xyi_title_admin_action');?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($xyi_title_apply_list as $apply):
+                    $xyi_title_a_id        = intval($apply['id']);
+                    $xyi_title_a_uid       = intval($apply['uid']);
+                    $xyi_title_a_type_id   = intval($apply['type_id']);
+                    $xyi_title_a_type      = isset($xyi_title_types[$xyi_title_a_type_id]) ? $xyi_title_types[$xyi_title_a_type_id] : null;
+                    $xyi_title_a_applicant = isset($xyi_title_applicants[$xyi_title_a_uid]) ? $xyi_title_applicants[$xyi_title_a_uid] : ('UID:' . $xyi_title_a_uid);
+                    $xyi_title_a_ruid      = intval($apply['reviewer_uid']);
+                    $xyi_title_a_reviewer  = ($xyi_title_a_ruid > 0 && isset($xyi_title_reviewers[$xyi_title_a_ruid])) ? $xyi_title_reviewers[$xyi_title_a_ruid] : '-';
+                    $xyi_title_a_status    = intval($apply['status']);
+                ?>
+                    <tr>
+                        <td><?php echo esc_html($xyi_title_a_applicant);?></td>
+                        <td><?php echo $xyi_title_a_type ? XyiTitleService::renderHtml($xyi_title_a_type) : '<span class="text-muted">—</span>';?></td>
+                        <td><?php echo !empty($apply['reason']) ? esc_html($apply['reason']) : '<span class="text-muted">—</span>';?></td>
+                        <td><small><?php echo xyi_title_fmt_time($apply['created']);?></small></td>
+                        <td><?php echo xyi_title_status_badge($xyi_title_a_status);?></td>
+                        <td><?php echo esc_html($xyi_title_a_reviewer);?></td>
+                        <td><small><?php echo xyi_title_fmt_time($apply['review_time']);?></small></td>
+                        <td>
+                            <?php if ($xyi_title_a_status === 0): ?>
+                            <button type="button" class="btn btn-sm btn-success" onclick="XN.confirm('<?php echo esc_js(lang('xyi_title_admin_confirm_approve'));?>', function(){ document.getElementById('xyi-approve-form-<?php echo $xyi_title_a_id;?>').submit(); });">
+                                <i class="ti ti-check"></i> <?php echo lang('xyi_title_admin_approve');?>
+                            </button>
+                            <form id="xyi-approve-form-<?php echo $xyi_title_a_id;?>" method="post" action="<?php echo $xyi_title_base_url;?>?tab=review" style="display:none;">
+                                <?php echo CsrfService::input();?>
+                                <input type="hidden" name="xyi_title_action" value="approve">
+                                <input type="hidden" name="id" value="<?php echo $xyi_title_a_id;?>">
+                            </form>
+                            <button type="button" class="btn btn-sm btn-warning" onclick="document.getElementById('xyi-reject-block-<?php echo $xyi_title_a_id;?>').style.display='block';">
+                                <i class="ti ti-x"></i> <?php echo lang('xyi_title_admin_reject');?>
+                            </button>
+                            <div id="xyi-reject-block-<?php echo $xyi_title_a_id;?>" style="display:none;" class="mt-2">
+                                <form id="xyi-reject-form-<?php echo $xyi_title_a_id;?>" method="post" action="<?php echo $xyi_title_base_url;?>?tab=review">
+                                    <?php echo CsrfService::input();?>
+                                    <input type="hidden" name="xyi_title_action" value="reject">
+                                    <input type="hidden" name="id" value="<?php echo $xyi_title_a_id;?>">
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" name="reject_reason" class="form-control" placeholder="<?php echo esc_attr(lang('xyi_title_admin_reject_reason'));?>">
+                                        <button type="button" class="btn btn-warning" onclick="XN.confirm('<?php echo esc_js(lang('xyi_title_admin_confirm_reject'));?>', function(){ document.getElementById('xyi-reject-form-<?php echo $xyi_title_a_id;?>').submit(); });">
+                                            <?php echo lang('xyi_title_admin_reject');?>
+                                        </button>
+                                        <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('xyi-reject-block-<?php echo $xyi_title_a_id;?>').style.display='none';">取消</button>
+                                    </div>
+                                </form>
+                            </div>
+                            <?php else: ?>
+                                <?php if ($xyi_title_a_status === 2 && !empty($apply['reject_reason'])): ?>
+                                <div class="text-danger small"><?php echo lang('xyi_title_admin_reject_reason');?>：<?php echo esc_html($apply['reject_reason']);?></div>
+                                <?php else: ?>
+                                <span class="text-muted">—</span>
+                                <?php endif; ?>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <?php if (!empty($xyi_title_apply_pagination)): ?>
+        <div class="mt-3"><?php echo $xyi_title_apply_pagination;?></div>
+        <?php endif; ?>
+        <?php endif; ?>
+    </div>
+</div>
+
+<?php endif; /* end Tab 2 */ ?>
+
+
+<?php /* ============================================================
+ * Tab 3: 显示设置
+ * ========================================================== */ ?>
+<?php if ($xyi_title_active_tab === 'settings'): ?>
+
+<div class="card x-card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="ti ti-settings"></i> <?php echo lang('xyi_title_admin_settings');?></h5>
+    </div>
+    <div class="card-body">
+        <form method="post" action="<?php echo $xyi_title_base_url;?>?tab=settings">
+            <?php echo CsrfService::input();?>
+            <input type="hidden" name="xyi_title_action" value="save_settings">
+
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="enabled" id="xyi_set_enabled" value="1" <?php echo $xyi_title_set_enabled ? 'checked' : '';?>>
+                <label class="form-check-label" for="xyi_set_enabled"><?php echo lang('xyi_title_setting_enabled');?></label>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="show_thread" id="xyi_set_show_thread" value="1" <?php echo $xyi_title_set_show_thread ? 'checked' : '';?>>
+                <label class="form-check-label" for="xyi_set_show_thread"><?php echo lang('xyi_title_setting_show_thread');?></label>
+            </div>
+            <div class="form-check mb-3">
+                <input class="form-check-input" type="checkbox" name="show_post" id="xyi_set_show_post" value="1" <?php echo $xyi_title_set_show_post ? 'checked' : '';?>>
+                <label class="form-check-label" for="xyi_set_show_post"><?php echo lang('xyi_title_setting_show_post');?></label>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label d-block"><?php echo lang('xyi_title_setting_position');?></label>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="position" id="xyi_pos_before" value="before" <?php echo $xyi_title_set_position === 'before' ? 'checked' : '';?>>
+                    <label class="form-check-label" for="xyi_pos_before"><?php echo lang('xyi_title_setting_position_before');?></label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="position" id="xyi_pos_after" value="after" <?php echo $xyi_title_set_position === 'after' ? 'checked' : '';?>>
+                    <label class="form-check-label" for="xyi_pos_after"><?php echo lang('xyi_title_setting_position_after');?></label>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="xyi_set_min_credits"><?php echo lang('xyi_title_setting_min_credits');?></label>
+                <input type="number" name="min_credits" id="xyi_set_min_credits" class="form-control" value="<?php echo $xyi_title_set_min_credits;?>" min="0" style="max-width:200px;">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="xyi_set_allow_gids"><?php echo lang('xyi_title_setting_allow_gids');?></label>
+                <select name="allow_gids[]" id="xyi_set_allow_gids" class="form-select" multiple size="8">
+                    <?php if (!empty($xyi_title_groups)): ?>
+                    <?php foreach ($xyi_title_groups as $g):
+                        $xyi_title_g_id = intval(isset($g['gid']) ? $g['gid'] : 0);
+                        $xyi_title_g_name = isset($g['name']) ? $g['name'] : ('GID:' . $xyi_title_g_id);
+                    ?>
+                    <option value="<?php echo $xyi_title_g_id;?>" <?php echo in_array($xyi_title_g_id, $xyi_title_set_allow_gids, true) ? 'selected' : '';?>><?php echo esc_html($xyi_title_g_name);?></option>
+                    <?php endforeach; ?>
+                    <?php endif; ?>
+                </select>
+                <div class="form-text">按住 Ctrl (Windows) / Cmd (Mac) 可多选</div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="ti ti-device-floppy"></i> <?php echo lang('xyi_title_admin_save_ok');?>
+            </button>
+        </form>
+    </div>
+</div>
+
+<?php endif; /* end Tab 3 */ ?>
+
+
+<?php /* ============================================================
+ * Tab 4: 消息模板
+ * ========================================================== */ ?>
+<?php if ($xyi_title_active_tab === 'templates'): ?>
+
+<div class="card x-card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="ti ti-mail"></i> <?php echo lang('xyi_title_admin_templates');?></h5>
+    </div>
+    <div class="card-body">
+        <form method="post" action="<?php echo $xyi_title_base_url;?>?tab=templates">
+            <?php echo CsrfService::input();?>
+            <input type="hidden" name="xyi_title_action" value="save_templates">
+
+            <div class="mb-3">
+                <label class="form-label" for="xyi_tpl_approve"><?php echo lang('xyi_title_tpl_approve');?></label>
+                <textarea name="tpl_approve" id="xyi_tpl_approve" class="form-control" rows="4"><?php echo esc_html($xyi_title_set_tpl_approve);?></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="xyi_tpl_reject"><?php echo lang('xyi_title_tpl_reject');?></label>
+                <textarea name="tpl_reject" id="xyi_tpl_reject" class="form-control" rows="4"><?php echo esc_html($xyi_title_set_tpl_reject);?></textarea>
+            </div>
+
+            <div class="mb-3 text-muted small">
+                <i class="ti ti-info-circle"></i> <?php echo lang('xyi_title_tpl_placeholders');?>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="ti ti-device-floppy"></i> <?php echo lang('xyi_title_admin_save_ok');?>
+            </button>
+        </form>
+    </div>
+</div>
+
+<?php endif; /* end Tab 4 */ ?>
+
+
+<script>
+function xyiToggleGradient() {
+    var el = document.getElementById('xyi_color_type_1');
+    if (!el) return;
+    var isGradient = el.checked;
+    var elems = document.querySelectorAll('.xyi-gradient-only');
+    for (var i = 0; i < elems.length; i++) {
+        elems[i].style.display = isGradient ? '' : 'none';
+    }
+}
+(function(){
+    if (document.getElementById('xyi_color_type_1')) {
+        xyiToggleGradient();
+    }
+})();
+</script>

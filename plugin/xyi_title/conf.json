@@ -1,0 +1,21 @@
+{
+    "name": "用户称号系统",
+    "brief": "用户称号申请/审核/展示系统，支持自定义称号类型（纯色/渐变/图标）、帖子区与评论区展示、站内消息通知、申请门槛配置。<a href=\"setting.php\">点击设置</a>",
+    "version": "1.0.0",
+    "bbs_version": "1.1",
+    "installed": 0,
+    "enable": 0,
+    "hooks_rank": {
+        "model_inc_file.php": 100,
+        "model_route_table_end.php": 100,
+        "index_route_case_end.php": 100,
+        "lang_zh_cn_bbs.php": 100,
+        "thread_info_end.htm": 100,
+        "post_list_inc_username_after.htm": 100,
+        "post_user_after.htm": 100,
+        "user_nav_end.htm": 100,
+        "header_nav_user_menu_before.htm": 100
+    },
+    "overwrites_rank": [],
+    "dependencies": []
+}

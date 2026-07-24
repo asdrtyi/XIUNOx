@@ -1,0 +1,9 @@
+<?php
+$xyi_title_settings = XyiTitleService::getSettings();
+if (!empty($xyi_title_settings['enabled']) && !empty($xyi_title_settings['show_post']) && !empty($post['uid'])) {
+    $xyi_title_type = XyiTitleService::getCachedByUid(intval($post['uid']));
+    if (!empty($xyi_title_type)) {
+        echo XyiTitleService::renderHtml($xyi_title_type);
+    }
+}
+?>

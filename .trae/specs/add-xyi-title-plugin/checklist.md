@@ -1,0 +1,41 @@
+- [x] conf.json 必填字段完整（name/brief/version/bbs_version/installed/enable/hooks_rank/dependencies）
+- [x] install.php 三张表均使用 `IF NOT EXISTS` 幂等 + `ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`
+- [x] install.php 写入默认设置（含开关、position、min_credits、allow_gids、消息模板）
+- [x] install.php 末尾清理 `tmp/model.min.php`
+- [x] 卸载脚本文件名为 `uninstall.php`（非 `unstall.php`），删三张表 + `setting_delete('xyi_title')`
+- [x] upgrade.php 幂等（SHOW COLUMNS + ALTER TABLE 模式，即使当前无结构变更也保留骨架）
+- [x] Service 类构造函数调用 `CacheHelper::registerKeys('xyi_title', [...])`
+- [x] Service 数据缓存用 `CacheHelper::remember()` + `CacheHelper::pluginKey()`，禁止裸 `cache_get/set`
+- [x] Service 调用核心 notification 前确认函数存在（Xiuno X 内置 `notification_send`）
+- [x] 用户信息查询用 `user_read_cache($uid)` / `user_find_by_uids()`，模板显示取 `display_name`
+- [x] `hook/model_inc_file.php` 注册 Service 文件路径
+- [x] `hook/model_route_table_end.php` 注册 `my_title` / `my_title_apply` 到 `$routes`
+- [x] `hook/index_route_case_end.php` 分发 `case 'my-title'`
+- [x] `hook/lang_zh_cn_bbs.php` 多语言键齐全
+- [x] 前台路由 `route/my_title.php` 包含 `user_login_check()` 未登录拦截
+- [x] 前台申请 POST 有 `CsrfService::input()` + `CsrfService::check()`
+- [x] 申请前调用 `canApply()` 校验积分与用户组
+- [x] 审核通过时更新 `xyi_title_user` 表（uid 唯一）并发送通过通知
+- [x] 审核拒绝时记录拒绝理由并发送拒绝通知（含 `{reject_reason}`）
+- [x] `xyi_title_apply` 表保留所有历史申请记录（含已被覆盖的旧通过记录）
+- [x] 帖子区展示 hook（`thread_info_end.htm`）按总开关 + 帖子区子开关 + position 配置渲染
+- [x] 评论区展示 hook（`post_list_inc_username_after.htm`）按总开关 + 评论区子开关 + position 配置渲染
+- [x] 展示 hook 使用 `XyiTitleService::getCachedByUids()` 批量查询，无 N+1
+- [x] 用户无生效称号或类型已禁用时不输出任何称号标识
+- [x] 称号纯色用内联 `style="color:#xxx"`，渐变用 `background:linear-gradient(...);-webkit-background-clip:text;color:transparent;`
+- [x] 后台 setting.php 开头有 `$gid != 1 && $gid != 2 AND message(-1, '无权限');`
+- [x] 后台所有 POST 操作有 `CsrfService::check()`
+- [x] 后台 4 个 Tab（类型管理/审核/显示设置/消息模板）功能完整
+- [x] 后台审核通过/拒绝有二次确认（`XN.confirm`），拒绝可填写理由
+- [x] 后台消息模板支持 `{username}` `{title_name}` `{reject_reason}` 占位符
+- [x] 所有 Card 组件加 `x-card` class，无 `border` / `border-*` 工具类，列表项用 `py-*` 留白分隔
+- [x] 所有 URL 用 `route_url()` / 命名函数 / `url()`，无硬编码 `.htm` 后缀
+- [x] 所有输出用 `esc_html()` / `esc_attr()` / `esc_js()`
+- [x] 无 jQuery（`$()`、`.on`、`.ajax`）无 Alpine.js（`x-data` 等）
+- [x] JS/CSS 放在 `static/js/` `static/css/`，引用用 `$conf['view_url']`
+- [x] conf.json `hooks_rank` 键名与 hook 文件名（含扩展名）完全一致
+- [x] `.htm` hook 文件以 `<?php` 开头（非 `<?php exit;`），`.php` hook 以 `<?php exit;` 开头
+- [x] PHP 单行注释中无 `?>`
+- [x] 表名/变量/语言键/setting key 全部带 `xyi_title` 前缀
+- [x] readme.md 包含 5 步使用说明 + v1.0.0 (2026-07-24) 更新日志
+- [x] 所有 .php 文件 `php -l` 语法检查通过

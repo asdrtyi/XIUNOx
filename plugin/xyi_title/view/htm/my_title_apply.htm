@@ -1,0 +1,36 @@
+<div class="container">
+    <h1 class="mb-4"><i class="ti ti-medal"></i> <?php echo lang('xyi_title_apply');?></h1>
+
+    <a href="<?php echo route_url('my_title', []);?>" class="btn btn-link mb-3">
+        <i class="ti ti-arrow-left"></i> <?php echo lang('xyi_title_my');?>
+    </a>
+
+    <div class="card x-card">
+        <div class="card-body">
+            <form method="post" action="<?php echo route_url('my_title_apply', []);?>">
+                <?php echo CsrfService::input();?>
+                <div class="mb-3">
+                    <label class="form-label"><?php echo lang('xyi_title_select_type');?></label>
+                    <div class="d-flex flex-column gap-2">
+                        <?php foreach($types as $t): ?>
+                        <label class="d-flex align-items-center gap-2 p-2">
+                            <input type="radio" name="type_id" value="<?php echo intval($t['id']);?>" required>
+                            <?php echo XyiTitleService::renderHtml($t);?>
+                            <?php if($t['description']): ?>
+                                <span class="text-muted small">— <?php echo esc_html($t['description']);?></span>
+                            <?php endif;?>
+                        </label>
+                        <?php endforeach;?>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label"><?php echo lang('xyi_title_reason');?></label>
+                    <textarea name="reason" class="form-control" rows="3" placeholder="<?php echo esc_attr(lang('xyi_title_reason_placeholder'));?>"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-send"></i> <?php echo lang('xyi_title_submit');?>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

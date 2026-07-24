@@ -1,0 +1,6 @@
+<?php $xyi_title_active = (isset($route) && $route == 'mytitle') ? ' active' : ''; ?>
+<li class="nav-item">
+    <a class="nav-link<?php echo $xyi_title_active;?>" href="<?php echo route_url('my_title', []);?>">
+        <i class="ti ti-medal"></i> <?php echo lang('xyi_title_my');?>
+    </a>
+</li>

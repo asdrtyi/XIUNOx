@@ -1,0 +1,26 @@
+<?php exit;
+// xyi_medal 勋章中心 - 中文语言键
+$lang['xyi_medal_plugin_name'] = '勋章中心';
+$lang['xyi_medal_my_medals'] = '我的勋章';
+$lang['xyi_medal_medal_center'] = '勋章中心';
+$lang['xyi_medal_purchase'] = '积分购买';
+$lang['xyi_medal_apply'] = '申请';
+$lang['xyi_medal_grant'] = '已授予';
+$lang['xyi_medal_held'] = '已获得';
+$lang['xyi_medal_not_held'] = '未获得';
+$lang['xyi_medal_manual_only'] = '仅管理员授予';
+$lang['xyi_medal_level_reached'] = '等级达标自动发放';
+$lang['xyi_medal_max_worn'] = '最多佩戴 {n} 个';
+$lang['xyi_medal_buy_success'] = '购买成功';
+$lang['xyi_medal_apply_success'] = '申请已提交，请等待审核';
+$lang['xyi_medal_apply_rejected'] = '申请被拒';
+$lang['xyi_medal_expired'] = '已过期';
+$lang['xyi_medal_revoked'] = '已回收';
+$lang['xyi_medal_save_worn'] = '保存佩戴';
+$lang['xyi_medal_worn'] = '佩戴中';
+$lang['xyi_medal_not_worn'] = '未佩戴';
+$lang['xyi_medal_apply_history'] = '申请记录';
+$lang['xyi_medal_reason'] = '原因';
+$lang['xyi_medal_apply_reason'] = '申请理由';
+$lang['xyi_medal_confirm_purchase'] = '确认使用 {credits} 积分购买此勋章？';
+$lang['xyi_medal_no_medals'] = '暂无勋章';

@@ -1,0 +1,149 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+
+<?php $active = isset($active) ? $active : 'apply'; ?>
+<ul class="nav nav-tabs mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $active=='medal'?'active':'';?>" href="<?php echo url('xyi_medal-medal-list');?>"><i class="ti ti-medal"></i> 勋章</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='category'?'active':'';?>" href="<?php echo url('xyi_medal-category-list');?>"><i class="ti ti-category"></i> 分类</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='grant'?'active':'';?>" href="<?php echo url('xyi_medal-grant-list');?>"><i class="ti ti-hand-click"></i> 手动授予</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='apply'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>"><i class="ti ti-clipboard-check"></i> 审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='order'?'active':'';?>" href="<?php echo url('xyi_medal-order-list');?>"><i class="ti ti-receipt"></i> 订单</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='template'?'active':'';?>" href="<?php echo url('xyi_medal-template-list');?>"><i class="ti ti-bell"></i> 通知模板</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='permission'?'active':'';?>" href="<?php echo url('xyi_medal-permission-list');?>"><i class="ti ti-shield-lock"></i> 权限</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='stats'?'active':'';?>" href="<?php echo url('xyi_medal-stats-list');?>"><i class="ti ti-chart-bar"></i> 统计</a></li>
+</ul>
+
+<?php $status_param = param('status', ''); ?>
+<ul class="nav nav-pills mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $status_param===''?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>">全部</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $status_param==='0'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list').'&status=0';?>">待审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $status_param==='1'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list').'&status=1';?>">已通过</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $status_param==='2'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list').'&status=2';?>">已拒绝</a></li>
+</ul>
+
+<div class="x-card">
+	<div class="card-body">
+		<div class="table-responsive">
+			<table class="table table-hover align-middle">
+				<thead>
+					<tr>
+						<th width="60">ID</th>
+						<th>用户</th>
+						<th>勋章</th>
+						<th>申请理由</th>
+						<th width="100">状态</th>
+						<th width="150">申请时间</th>
+						<th width="280">操作</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php if ($applies):?>
+						<?php foreach ($applies as $a):
+							$aid = intval($a['id']);
+							$u = isset($users[intval($a['uid'])]) ? $users[intval($a['uid'])] : null;
+							$m = isset($medals[intval($a['medal_id'])]) ? $medals[intval($a['medal_id'])] : null;
+							$st = intval($a['status']);
+						?>
+						<tr>
+							<td><?php echo $aid;?></td>
+							<td>
+								<?php if ($u):?>
+									<?php echo esc_html(isset($u['display_name']) ? $u['display_name'] : (isset($u['username']) ? $u['username'] : 'UID:'.$a['uid']));?>
+									<br><small class="text-muted">UID: <?php echo intval($a['uid']);?></small>
+								<?php else:?>
+									<span class="text-muted">UID: <?php echo intval($a['uid']);?></span>
+								<?php endif;?>
+							</td>
+							<td>
+								<?php if ($m):?>
+									<?php if (!empty($m['icon'])):?>
+										<img src="<?php echo esc_attr($m['icon']);?>" alt="" style="width:20px;height:20px;" class="me-1">
+									<?php endif;?>
+									<?php echo esc_html($m['name']);?>
+								<?php else:?>
+									<span class="text-muted">MID: <?php echo intval($a['medal_id']);?></span>
+								<?php endif;?>
+							</td>
+							<td><small><?php echo esc_html($a['reason']);?></small></td>
+							<td>
+								<?php if ($st === 0):?>
+									<span class="badge bg-warning">待审核</span>
+								<?php elseif ($st === 1):?>
+									<span class="badge bg-success">已通过</span>
+								<?php elseif ($st === 2):?>
+									<span class="badge bg-danger">已拒绝</span>
+								<?php else:?>
+									<span class="badge bg-secondary"><?php echo esc_html($st);?></span>
+								<?php endif;?>
+							</td>
+							<td><?php echo intval($a['create_time']) > 0 ? date('Y-m-d H:i', intval($a['create_time'])) : '-';?></td>
+							<td>
+								<?php if ($st === 0):?>
+								<div class="input-group input-group-sm">
+									<input type="text" class="form-control apply-reason-input" placeholder="审核理由">
+									<form method="post" action="<?php echo url('xyi_medal-apply-approve-'.$aid);?>" class="d-inline" onsubmit="return confirm('确定通过该申请？');">
+										<?php echo CsrfService::input();?>
+										<button type="submit" class="btn btn-sm btn-success apply-approve-btn"><i class="ti ti-check"></i> 通过</button>
+									</form>
+									<form method="post" action="<?php echo url('xyi_medal-apply-reject-'.$aid);?>" class="d-inline" onsubmit="return confirm('确定拒绝该申请？');">
+										<?php echo CsrfService::input();?>
+										<button type="submit" class="btn btn-sm btn-danger apply-reject-btn"><i class="ti ti-x"></i> 拒绝</button>
+									</form>
+								</div>
+								<?php else:?>
+								<small class="text-muted">
+									<?php if (!empty($a['review_reason'])):?>
+									<?php echo esc_html($a['review_reason']);?>
+									<?php else:?>
+									-
+									<?php endif;?>
+								</small>
+								<?php endif;?>
+							</td>
+						</tr>
+						<?php endforeach;?>
+					<?php else:?>
+					<tr><td colspan="7" class="text-center text-muted py-4">暂无申请记录</td></tr>
+					<?php endif;?>
+				</tbody>
+			</table>
+		</div>
+		<?php if (!empty($pagination)):?>
+		<div class="mt-3"><?php echo $pagination;?></div>
+		<?php endif;?>
+	</div>
+</div>
+
+<script>
+(function(){
+	document.querySelectorAll('tr').forEach(function(tr){
+		var approveForm = tr.querySelector('.apply-approve-btn');
+		var rejectForm = tr.querySelector('.apply-reject-btn');
+		var reasonInput = tr.querySelector('.apply-reason-input');
+		if (!approveForm && !rejectForm) return;
+		if (approveForm) {
+			approveForm.closest('form').addEventListener('submit', function(e){
+				if (reasonInput) {
+					var input = document.createElement('input');
+					input.type = 'hidden';
+					input.name = 'reason';
+					input.value = reasonInput.value;
+					this.appendChild(input);
+				}
+			});
+		}
+		if (rejectForm) {
+			rejectForm.closest('form').addEventListener('submit', function(e){
+				if (reasonInput) {
+					var input = document.createElement('input');
+					input.type = 'hidden';
+					input.name = 'reason';
+					input.value = reasonInput.value;
+					this.appendChild(input);
+				}
+			});
+		}
+	});
+})();
+</script>
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

@@ -1,0 +1,131 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+
+<?php $active = isset($active) ? $active : 'medal'; ?>
+<ul class="nav nav-tabs mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $active=='medal'?'active':'';?>" href="<?php echo url('xyi_medal-medal-list');?>"><i class="ti ti-medal"></i> 勋章</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='category'?'active':'';?>" href="<?php echo url('xyi_medal-category-list');?>"><i class="ti ti-category"></i> 分类</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='grant'?'active':'';?>" href="<?php echo url('xyi_medal-grant-list');?>"><i class="ti ti-hand-click"></i> 手动授予</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='apply'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>"><i class="ti ti-clipboard-check"></i> 审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='order'?'active':'';?>" href="<?php echo url('xyi_medal-order-list');?>"><i class="ti ti-receipt"></i> 订单</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='template'?'active':'';?>" href="<?php echo url('xyi_medal-template-list');?>"><i class="ti ti-bell"></i> 通知模板</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='permission'?'active':'';?>" href="<?php echo url('xyi_medal-permission-list');?>"><i class="ti ti-shield-lock"></i> 权限</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='stats'?'active':'';?>" href="<?php echo url('xyi_medal-stats-list');?>"><i class="ti ti-chart-bar"></i> 统计</a></li>
+</ul>
+
+<?php $keyword = param('keyword', '', FALSE); ?>
+<?php $cid = param('cid', 0); ?>
+
+<div class="x-card mb-3">
+	<div class="card-body">
+		<form method="get" action="<?php echo url('xyi_medal-medal-list');?>" class="row g-2 align-items-end">
+			<div class="col-md-4">
+				<label class="form-label">关键词</label>
+				<input type="text" class="form-control" name="keyword" value="<?php echo esc_attr($keyword);?>" placeholder="按名称搜索">
+			</div>
+			<div class="col-md-3">
+				<label class="form-label">分类</label>
+				<select class="form-select" name="cid">
+					<option value="0">全部分类</option>
+					<?php if ($categories):?>
+						<?php foreach ($categories as $opt_id => $opt_name):?>
+						<option value="<?php echo intval($opt_id);?>" <?php echo $cid == $opt_id ? 'selected':'';?>><?php echo esc_html($opt_name);?></option>
+						<?php endforeach;?>
+					<?php endif;?>
+				</select>
+			</div>
+			<div class="col-md-2">
+				<button type="submit" class="btn btn-primary w-100"><i class="ti ti-search"></i> 搜索</button>
+			</div>
+			<div class="col-md-3 text-end">
+				<a href="<?php echo url('xyi_medal-medal-edit');?>" class="btn btn-success"><i class="ti ti-plus"></i> 新增勋章</a>
+			</div>
+		</form>
+	</div>
+</div>
+
+<div class="x-card">
+	<div class="card-body">
+		<div class="table-responsive">
+			<table class="table table-hover align-middle">
+				<thead>
+					<tr>
+						<th width="60">ID</th>
+						<th>勋章</th>
+						<th width="120">分类</th>
+						<th width="200">获取渠道</th>
+						<th width="80">排序</th>
+						<th width="80">启用</th>
+						<th width="160">操作</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php if ($medals):?>
+						<?php foreach ($medals as $m):
+							$mid = intval($m['id']);
+							$channels_arr = isset($m['channels_arr']) ? $m['channels_arr'] : MedalService::parse_channels($m);
+							$channel_labels = array(
+								'manual' => array('手动', 'primary'),
+								'purchase' => array('购买', 'success'),
+								'level' => array('等级', 'info'),
+								'apply' => array('申请', 'warning'),
+							);
+							$cat_name = isset($categories[intval($m['cid'])]) ? $categories[intval($m['cid'])] : '-';
+						?>
+						<tr>
+							<td><?php echo $mid;?></td>
+							<td>
+								<?php if (!empty($m['icon'])):?>
+									<img src="<?php echo esc_attr($m['icon']);?>" alt="" style="width:24px;height:24px;" class="me-1">
+								<?php endif;?>
+								<?php echo esc_html($m['name']);?>
+								<?php if (!empty($m['brief'])):?>
+								<br><small class="text-muted"><?php echo esc_html(mb_strimwidth($m['brief'], 0, 40, '...'));?></small>
+								<?php endif;?>
+							</td>
+							<td><?php echo esc_html($cat_name);?></td>
+							<td>
+								<?php if ($channels_arr):?>
+									<?php foreach ($channels_arr as $ch):
+										$lbl = isset($channel_labels[$ch]) ? $channel_labels[$ch] : array($ch, 'secondary');
+									?>
+									<span class="badge bg-<?php echo $lbl[1];?>"><?php echo esc_html($lbl[0]);?></span>
+									<?php endforeach;?>
+								<?php else:?>
+								<span class="text-muted">-</span>
+								<?php endif;?>
+							</td>
+							<td><?php echo intval($m['rank']);?></td>
+							<td>
+								<form method="post" action="<?php echo url('xyi_medal-medal-toggle-'.$mid);?>" class="d-inline">
+									<?php echo CsrfService::input();?>
+									<button type="submit" class="btn btn-sm medal-toggle-btn" data-enable="<?php echo intval($m['enable']);?>">
+										<?php if (intval($m['enable']) === 1):?>
+											<span class="badge bg-success">启用</span>
+										<?php else:?>
+											<span class="badge bg-secondary">禁用</span>
+										<?php endif;?>
+									</button>
+								</form>
+							</td>
+							<td>
+								<a href="<?php echo url('xyi_medal-medal-edit-'.$mid);?>" class="btn btn-sm btn-outline-primary"><i class="ti ti-edit"></i> 编辑</a>
+								<form method="post" action="<?php echo url('xyi_medal-medal-delete-'.$mid);?>" class="d-inline" onsubmit="return confirm('确定删除该勋章？将级联回收所有用户已发放记录。');">
+									<?php echo CsrfService::input();?>
+									<button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash"></i> 删除</button>
+								</form>
+							</td>
+						</tr>
+						<?php endforeach;?>
+					<?php else:?>
+					<tr><td colspan="7" class="text-center text-muted py-4">暂无勋章</td></tr>
+					<?php endif;?>
+				</tbody>
+			</table>
+		</div>
+		<?php if (!empty($pagination)):?>
+		<div class="mt-3"><?php echo $pagination;?></div>
+		<?php endif;?>
+	</div>
+</div>
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

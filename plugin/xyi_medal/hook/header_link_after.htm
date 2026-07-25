@@ -1,0 +1,7 @@
+<?php
+// xyi_medal 勋章中心 - 全局 CSS 引入
+$xyi_medal_set = setting_get('xyi_medal');
+if ($xyi_medal_set) {
+	global $conf;
+	echo '<link rel="stylesheet" href="'.esc_attr($conf['view_url'].'../plugin/xyi_medal/static/css/xyi_medal.css?v='.($conf['static_version'] ?? '')).'">';
+}

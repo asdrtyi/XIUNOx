@@ -1,0 +1,72 @@
+<?php include _include(APP_PATH . 'view/htm/header.inc.htm');?>
+
+<div class="container my-3">
+	<div class="d-flex align-items-center mb-3">
+		<i class="ti ti-medal fs-2 me-2 text-warning"></i>
+		<h3 class="mb-0">勋章中心</h3>
+	</div>
+
+	<?php if (empty($enabled_categories) || empty($medals_by_cat)):?>
+		<div class="x-card">
+			<div class="card-body text-center text-muted py-5">
+				<i class="ti ti-mood-sad" style="font-size:48px;"></i>
+				<p class="mt-3 mb-0">暂无可领取的勋章</p>
+			</div>
+		</div>
+	<?php else:?>
+		<?php foreach ($enabled_categories as $cat):
+			$cid = intval($cat['id']);
+			$cat_medals = isset($medals_by_cat[$cid]) ? $medals_by_cat[$cid] : array();
+			if (empty($cat_medals)) continue;
+		?>
+		<div class="x-card mb-3">
+			<div class="card-header d-flex align-items-center">
+				<i class="ti ti-folder me-2"></i>
+				<strong><?php echo esc_html($cat['name']);?></strong>
+				<?php if (!empty($cat['brief'])):?>
+					<small class="text-muted ms-2"><?php echo esc_html($cat['brief']);?></small>
+				<?php endif;?>
+			</div>
+			<div class="card-body">
+				<div class="row g-3">
+					<?php foreach ($cat_medals as $m):
+						$mid = intval($m['id']);
+						$channels_arr = isset($m['channels_arr']) ? $m['channels_arr'] : MedalService::parse_channels($m);
+					?>
+					<div class="col-md-3 col-sm-6">
+						<a href="<?php echo url('medal-detail-'.$mid);?>" class="text-decoration-none">
+							<div class="x-card h-100 medal-card-hover">
+								<div class="card-body text-center">
+									<?php if (!empty($m['icon'])):?>
+										<img src="<?php echo esc_attr($m['icon']);?>" alt="<?php echo esc_attr($m['name']);?>" class="mb-2" style="width:48px;height:48px;object-fit:contain;">
+									<?php else:?>
+										<div class="mb-2 d-inline-flex align-items-center justify-content-center rounded-circle" style="width:48px;height:48px;background:#f8f9fa;">
+											<i class="ti ti-medal" style="font-size:24px;"></i>
+										</div>
+									<?php endif;?>
+									<div class="fw-bold text-body"><?php echo esc_html($m['name']);?></div>
+									<?php if (!empty($m['brief'])):?>
+										<div class="small text-muted text-truncate"><?php echo esc_html(mb_strimwidth($m['brief'], 0, 40, '...'));?></div>
+									<?php endif;?>
+									<div class="mt-2">
+										<?php if ($channels_arr):?>
+											<?php foreach ($channels_arr as $ch):
+												$lbl = isset($xyi_medal_channel_labels[$ch]) ? $xyi_medal_channel_labels[$ch] : array($ch, 'secondary');
+											?>
+											<span class="badge bg-<?php echo esc_attr($lbl[1]);?>"><?php echo esc_html($lbl[0]);?></span>
+											<?php endforeach;?>
+										<?php endif;?>
+									</div>
+								</div>
+							</div>
+						</a>
+					</div>
+					<?php endforeach;?>
+				</div>
+			</div>
+		</div>
+		<?php endforeach;?>
+	<?php endif;?>
+</div>
+
+<?php include _include(APP_PATH . 'view/htm/footer.inc.htm');?>

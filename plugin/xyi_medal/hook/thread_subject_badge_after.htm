@@ -1,0 +1,16 @@
+<?php
+// xyi_medal 勋章中心 - 帖子标题后展示楼主佩戴勋章（PC）
+$xyi_medal_set = setting_get('xyi_medal');
+if (!empty($xyi_medal_set['enable_medal_center']) && !empty($thread['uid'])) {
+	$xyi_medal_worn = MedalUserService::get_worn_medals($thread['uid']);
+	if ($xyi_medal_worn) {
+		echo '<span class="xyi-medal-inline" id="xyi-medal-thread-'.$thread['tid'].'">';
+		foreach ($xyi_medal_worn as $xyi_medal_um) {
+			$xyi_medal_m = MedalService::get($xyi_medal_um['medal_id']);
+			if ($xyi_medal_m) {
+				echo '<img src="'.esc_attr($xyi_medal_m['icon']).'" alt="'.esc_attr($xyi_medal_m['name']).'" class="xyi-medal-icon" data-medal-name="'.esc_attr($xyi_medal_m['name']).'" data-medal-brief="'.esc_attr($xyi_medal_m['brief']).'" data-granted="'.esc_attr(date('Y-m-d', $xyi_medal_um['granted_at'])).'" data-expire="'.esc_attr($xyi_medal_um['expire_at'] ? date('Y-m-d', $xyi_medal_um['expire_at']) : '永久').'" width="20" height="20">';
+			}
+		}
+		echo '</span>';
+	}
+}

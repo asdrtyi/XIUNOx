@@ -1,0 +1,8 @@
+<?php
+// xyi_medal 勋章中心 - 个人中心侧边栏「我的勋章」菜单
+$xyi_medal_set = setting_get('xyi_medal');
+if (!empty($xyi_medal_set['enable_medal_center']) && (empty($xyi_medal_set['visible_gids']) || in_array($gid, $xyi_medal_set['visible_gids']))) {
+?>
+<a class="nav-link" href="<?php echo url('my-medal-list');?>"><i class="ti ti-medal"></i> 我的勋章</a>
+<?php
+}

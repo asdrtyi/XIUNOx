@@ -1,0 +1,64 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+
+<?php $active = isset($active) ? $active : 'permission'; ?>
+<ul class="nav nav-tabs mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $active=='medal'?'active':'';?>" href="<?php echo url('xyi_medal-medal-list');?>"><i class="ti ti-medal"></i> 勋章</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='category'?'active':'';?>" href="<?php echo url('xyi_medal-category-list');?>"><i class="ti ti-category"></i> 分类</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='grant'?'active':'';?>" href="<?php echo url('xyi_medal-grant-list');?>"><i class="ti ti-hand-click"></i> 手动授予</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='apply'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>"><i class="ti ti-clipboard-check"></i> 审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='order'?'active':'';?>" href="<?php echo url('xyi_medal-order-list');?>"><i class="ti ti-receipt"></i> 订单</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='template'?'active':'';?>" href="<?php echo url('xyi_medal-template-list');?>"><i class="ti ti-bell"></i> 通知模板</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='permission'?'active':'';?>" href="<?php echo url('xyi_medal-permission-list');?>"><i class="ti ti-shield-lock"></i> 权限</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='stats'?'active':'';?>" href="<?php echo url('xyi_medal-stats-list');?>"><i class="ti ti-chart-bar"></i> 统计</a></li>
+</ul>
+
+<div class="x-card">
+	<div class="card-body">
+		<form method="post" action="<?php echo url('xyi_medal-permission-save');?>">
+			<?php echo CsrfService::input();?>
+
+			<?php
+			$groups = array();
+			if ($grouplist) {
+				foreach ($grouplist as $g) {
+					$groups[] = $g;
+				}
+			}
+			?>
+
+			<?php
+			$fields = array(
+				'allow_purchase_gids' => array('label' => '允许购买勋章的用户组', 'checked' => $allow_purchase_gids, 'icon' => 'ti-shopping-cart'),
+				'allow_apply_gids' => array('label' => '允许申请勋章的用户组', 'checked' => $allow_apply_gids, 'icon' => 'ti-clipboard-list'),
+				'visible_gids' => array('label' => '可见勋章中心的用户组', 'checked' => $visible_gids, 'icon' => 'ti-eye'),
+			);
+			foreach ($fields as $key => $cfg):
+			?>
+			<div class="mb-4">
+				<h6 class="mb-2"><i class="ti <?php echo $cfg['icon'];?>"></i> <?php echo esc_html($cfg['label']);?></h6>
+				<div class="row">
+					<?php foreach ($groups as $g):
+						$gid = intval($g['gid']);
+						$is_checked = in_array($gid, $cfg['checked'], true);
+					?>
+					<div class="col-md-3 col-sm-6 mb-2">
+						<div class="form-check">
+							<input type="checkbox" class="form-check-input" id="<?php echo esc_attr($key.'_'.$gid);?>" name="<?php echo esc_attr($key);?>[]" value="<?php echo $gid;?>" <?php echo $is_checked?'checked':'';?>>
+							<label class="form-check-label" for="<?php echo esc_attr($key.'_'.$gid);?>">
+								<?php echo esc_html(isset($g['name']) ? $g['name'] : ('GID:'.$gid));?>
+							</label>
+						</div>
+					</div>
+					<?php endforeach;?>
+				</div>
+			</div>
+			<?php endforeach;?>
+
+			<div class="mt-4">
+				<button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> 保存设置</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

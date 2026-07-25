@@ -1,0 +1,176 @@
+/* xyi_medal 勋章中心 - 前端样式 */
+
+/* ===== 内联勋章图标（标题后/楼层用户名后/资料页） ===== */
+.xyi-medal-inline {
+	display: inline-block;
+	vertical-align: middle;
+	margin-left: 4px;
+	line-height: 0;
+}
+
+.xyi-medal-inline-mobile {
+	margin-left: 2px;
+}
+
+.xyi-medal-inline-post {
+	margin-left: 3px;
+}
+
+.xyi-medal-inline-profile {
+	margin-left: 6px;
+}
+
+/* ===== 勋章图标 ===== */
+.xyi-medal-icon {
+	display: inline-block;
+	vertical-align: middle;
+	border-radius: 2px;
+	cursor: pointer;
+	transition: transform 0.15s ease;
+	object-fit: contain;
+}
+
+.xyi-medal-icon:hover {
+	transform: scale(1.2);
+}
+
+.xyi-medal-icon-lg {
+	width: 22px;
+	height: 22px;
+}
+
+/* ===== 悬浮提示框 ===== */
+.xyi-medal-tooltip {
+	position: absolute;
+	background: rgba(0, 0, 0, 0.9);
+	color: #fff;
+	padding: 8px 12px;
+	border-radius: 4px;
+	font-size: 12px;
+	line-height: 1.5;
+	max-width: 240px;
+	z-index: 1080;
+	pointer-events: none;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.xyi-medal-tooltip-title {
+	font-weight: bold;
+	margin-bottom: 4px;
+	font-size: 13px;
+}
+
+.xyi-medal-tooltip-row {
+	display: flex;
+	justify-content: space-between;
+	margin-top: 2px;
+	gap: 12px;
+}
+
+.xyi-medal-tooltip-label {
+	opacity: 0.7;
+	white-space: nowrap;
+}
+
+.xyi-medal-tooltip-value {
+	text-align: right;
+	word-break: break-all;
+}
+
+.xyi-medal-tooltip-brief {
+	margin-top: 4px;
+	opacity: 0.85;
+	border-top: 1px solid rgba(255, 255, 255, 0.15);
+	padding-top: 4px;
+}
+
+/* ===== 勋章中心卡片 ===== */
+.xyi-medal-card {
+	transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.xyi-medal-card:hover {
+	transform: translateY(-2px);
+}
+
+/* ===== 渠道徽章（小药丸） ===== */
+.xyi-medal-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 12px;
+	font-size: 12px;
+	color: #fff;
+	line-height: 1.4;
+	white-space: nowrap;
+}
+
+.xyi-medal-badge-manual {
+	background: #0d6efd;
+}
+
+.xyi-medal-badge-purchase {
+	background: #198754;
+}
+
+.xyi-medal-badge-level {
+	background: #6f42c1;
+}
+
+.xyi-medal-badge-apply {
+	background: #fd7e14;
+}
+
+/* ===== 佩戴管理区域 ===== */
+.xyi-medal-worn-list,
+.xyi-medal-unworn-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.xyi-medal-worn-item {
+	cursor: grab;
+	user-select: none;
+	transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.xyi-medal-worn-item:active {
+	cursor: grabbing;
+}
+
+.xyi-medal-worn-item.dragging {
+	opacity: 0.5;
+}
+
+.xyi-medal-worn-item.drag-over {
+	border-top: 2px solid #0d6efd;
+}
+
+/* ===== 移动端响应式 ===== */
+@media (max-width: 575.98px) {
+	.xyi-medal-inline {
+		margin-left: 2px;
+	}
+
+	.xyi-medal-icon {
+		border-radius: 1px;
+	}
+
+	.xyi-medal-icon:hover {
+		transform: scale(1.1);
+	}
+
+	.xyi-medal-tooltip {
+		max-width: 200px;
+		font-size: 11px;
+		padding: 6px 10px;
+	}
+
+	.xyi-medal-worn-list,
+	.xyi-medal-unworn-list {
+		gap: 6px;
+	}
+}

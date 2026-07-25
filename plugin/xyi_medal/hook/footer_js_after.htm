@@ -1,0 +1,14 @@
+<?php
+// xyi_medal 勋章中心 - 全局 JS 引入 + I18N 注入
+$xyi_medal_set = setting_get('xyi_medal');
+if ($xyi_medal_set) {
+	global $conf;
+	echo '<script>window.XYI_MEDAL_I18N = '.json_encode(array(
+		'medal' => '勋章',
+		'grant_time' => '获得时间',
+		'expire' => '有效期',
+		'permanent' => '永久',
+		'description' => '描述',
+	)).';</script>';
+	echo '<script src="'.esc_attr($conf['view_url'].'../plugin/xyi_medal/static/js/xyi_medal.js?v='.($conf['static_version'] ?? '')).'"></script>';
+}

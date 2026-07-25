@@ -1,0 +1,94 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+
+<?php $active = isset($active) ? $active : 'order'; ?>
+<ul class="nav nav-tabs mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $active=='medal'?'active':'';?>" href="<?php echo url('xyi_medal-medal-list');?>"><i class="ti ti-medal"></i> 勋章</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='category'?'active':'';?>" href="<?php echo url('xyi_medal-category-list');?>"><i class="ti ti-category"></i> 分类</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='grant'?'active':'';?>" href="<?php echo url('xyi_medal-grant-list');?>"><i class="ti ti-hand-click"></i> 手动授予</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='apply'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>"><i class="ti ti-clipboard-check"></i> 审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='order'?'active':'';?>" href="<?php echo url('xyi_medal-order-list');?>"><i class="ti ti-receipt"></i> 订单</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='template'?'active':'';?>" href="<?php echo url('xyi_medal-template-list');?>"><i class="ti ti-bell"></i> 通知模板</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='permission'?'active':'';?>" href="<?php echo url('xyi_medal-permission-list');?>"><i class="ti ti-shield-lock"></i> 权限</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='stats'?'active':'';?>" href="<?php echo url('xyi_medal-stats-list');?>"><i class="ti ti-chart-bar"></i> 统计</a></li>
+</ul>
+
+<div class="x-card">
+	<div class="card-body">
+		<div class="table-responsive">
+			<table class="table table-hover align-middle">
+				<thead>
+					<tr>
+						<th width="60">ID</th>
+						<th>用户</th>
+						<th>勋章</th>
+						<th width="100">积分</th>
+						<th width="100">状态</th>
+						<th width="160">时间</th>
+						<th width="120">操作</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php if ($orders):?>
+						<?php foreach ($orders as $o):
+							$oid = intval($o['id']);
+							$u = isset($users[intval($o['uid'])]) ? $users[intval($o['uid'])] : null;
+							$m = isset($medals[intval($o['medal_id'])]) ? $medals[intval($o['medal_id'])] : null;
+							$status = intval($o['status']);
+						?>
+						<tr>
+							<td><?php echo $oid;?></td>
+							<td>
+								<?php if ($u):?>
+									<?php echo esc_html(isset($u['display_name']) ? $u['display_name'] : (isset($u['username']) ? $u['username'] : 'UID:'.$o['uid']));?>
+									<br><small class="text-muted">UID: <?php echo intval($o['uid']);?></small>
+								<?php else:?>
+									<span class="text-muted">UID: <?php echo intval($o['uid']);?></span>
+								<?php endif;?>
+							</td>
+							<td>
+								<?php if ($m):?>
+									<?php if (!empty($m['icon'])):?>
+										<img src="<?php echo esc_attr($m['icon']);?>" alt="" style="width:20px;height:20px;" class="me-1">
+									<?php endif;?>
+									<?php echo esc_html($m['name']);?>
+								<?php else:?>
+									<span class="text-muted">MID: <?php echo intval($o['medal_id']);?></span>
+								<?php endif;?>
+							</td>
+							<td><?php echo intval($o['credits_cost']);?></td>
+							<td>
+								<?php if ($status === 0):?>
+									<span class="badge bg-success">已支付</span>
+								<?php elseif ($status === 1):?>
+									<span class="badge bg-warning">已退款</span>
+								<?php else:?>
+									<span class="badge bg-secondary"><?php echo esc_html($status);?></span>
+								<?php endif;?>
+							</td>
+							<td><?php echo intval($o['create_time']) > 0 ? date('Y-m-d H:i', intval($o['create_time'])) : '-';?></td>
+							<td>
+								<?php if ($status === 0):?>
+								<form method="post" action="<?php echo url('xyi_medal-order-refund-'.$oid);?>" onsubmit="return confirm('确定退款？将回收勋章并退还积分。');" class="d-inline">
+									<?php echo CsrfService::input();?>
+									<input type="text" name="reason" class="form-control form-control-sm d-inline-block" style="width:120px;" placeholder="退款原因" required>
+									<button type="submit" class="btn btn-sm btn-outline-warning"><i class="ti ti-arrow-back-up"></i> 退款</button>
+								</form>
+								<?php else:?>
+								<span class="text-muted">-</span>
+								<?php endif;?>
+							</td>
+						</tr>
+						<?php endforeach;?>
+					<?php else:?>
+					<tr><td colspan="7" class="text-center text-muted py-4">暂无订单</td></tr>
+					<?php endif;?>
+				</tbody>
+			</table>
+		</div>
+		<?php if (!empty($pagination)):?>
+		<div class="mt-3"><?php echo $pagination;?></div>
+		<?php endif;?>
+	</div>
+</div>
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

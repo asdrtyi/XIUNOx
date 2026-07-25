@@ -1,0 +1,27 @@
+{
+	"name": "勋章中心",
+	"brief": "勋章激励体系：手动授予、积分购买、等级达成、申请审核、多位置展示、佩戴管理、通知模板",
+	"version": "1.0.0",
+	"bbs_version": "5.0",
+	"type": "plugin",
+	"dependencies": {},
+	"hooks_rank": {
+		"model_inc_file.php": 100,
+		"model_route_table_end.php": 101,
+		"admin_index_route_case_end.php": 102,
+		"index_route_case_end.php": 103,
+		"header_link_after.htm": 104,
+		"footer_js_after.htm": 105,
+		"lang_zh_cn_bbs.php": 106,
+		"my_sidebar_nav_item_after.htm": 107,
+		"thread_subject_badge_after.htm": 108,
+		"thread_subject_badge_after_mobile.htm": 109,
+		"post_list_inc_username_after.htm": 110,
+		"post_list_inc_username_after_mobile.htm": 111,
+		"user_profile_username_after.htm": 112,
+		"my_profile_username_after.htm": 113,
+		"model_cron_daily_end.php": 114,
+		"model_user_update_end.php": 115
+	},
+	"overwrites_rank": {}
+}

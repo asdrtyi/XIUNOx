@@ -1,0 +1,154 @@
+<?php include _include(APP_PATH . 'view/htm/header.inc.htm');?>
+
+<div class="container my-3">
+	<div class="mb-3">
+		<a href="<?php echo url('medal-list');?>" class="text-decoration-none">
+			<i class="ti ti-arrow-left"></i> 返回勋章中心
+		</a>
+	</div>
+
+	<div class="row g-3">
+		<div class="col-md-4">
+			<div class="x-card">
+				<div class="card-body text-center">
+					<?php if (!empty($medal['icon'])):?>
+						<img src="<?php echo esc_attr($medal['icon']);?>" alt="<?php echo esc_attr($medal['name']);?>" style="width:120px;height:120px;object-fit:contain;" class="mb-3">
+					<?php else:?>
+						<div class="mb-3 d-inline-flex align-items-center justify-content-center rounded-circle" style="width:120px;height:120px;background:#f8f9fa;">
+							<i class="ti ti-medal" style="font-size:60px;"></i>
+						</div>
+					<?php endif;?>
+					<h4 class="mb-1"><?php echo esc_html($medal['name']);?></h4>
+					<?php if (!empty($category)):?>
+						<div class="text-muted small mb-2">
+							<i class="ti ti-folder"></i> <?php echo esc_html($category['name']);?>
+						</div>
+					<?php endif;?>
+					<div class="mb-2">
+						<?php if ($channels_arr):?>
+							<?php foreach ($channels_arr as $ch):
+								$lbl = isset($xyi_medal_channel_labels[$ch]) ? $xyi_medal_channel_labels[$ch] : array($ch, 'secondary');
+							?>
+							<span class="badge bg-<?php echo esc_attr($lbl[1]);?>"><?php echo esc_html($lbl[0]);?></span>
+							<?php endforeach;?>
+						<?php endif;?>
+					</div>
+					<div class="text-muted small">
+						<i class="ti ti-users"></i> 已有 <?php echo intval($holders_count);?> 人获得
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-md-8">
+			<div class="x-card mb-3">
+				<div class="card-body">
+					<h5 class="mb-2"><i class="ti ti-info-circle"></i> 勋章简介</h5>
+					<div class="text-muted">
+						<?php if (!empty($medal['brief'])):?>
+							<?php echo nl2br(esc_html($medal['brief']));?>
+						<?php else:?>
+							<span class="text-muted">暂无简介</span>
+						<?php endif;?>
+					</div>
+				</div>
+			</div>
+
+			<div class="x-card mb-3">
+				<div class="card-body">
+					<h5 class="mb-3"><i class="ti ti-clock"></i> 有效期</h5>
+					<div class="small">
+						<span class="text-muted">类型：</span>
+						<?php if (intval($medal['valid_type']) === 0):?>
+							<span class="badge bg-secondary">永久有效</span>
+						<?php else:?>
+							<span class="badge bg-info"><?php echo intval($medal['valid_days']);?> 天</span>
+						<?php endif;?>
+					</div>
+				</div>
+			</div>
+
+			<div class="x-card mb-3" id="action-card">
+				<div class="card-body">
+					<h5 class="mb-3"><i class="ti ti-hand-click"></i> 获取勋章</h5>
+
+					<?php if ($is_held && $user_medal):?>
+						<div class="alert alert-success mb-3">
+							<i class="ti ti-check"></i> 您已获得该勋章
+							<div class="small mt-1">
+								授予时间：<?php echo esc_html(date('Y-m-d', intval($user_medal['granted_at'])));?>
+								<?php if (intval($user_medal['expire_at']) > 0):?>
+									，到期时间：<?php echo esc_html(date('Y-m-d', intval($user_medal['expire_at'])));?>
+								<?php else:?>
+									，永久有效
+								<?php endif;?>
+							</div>
+						</div>
+						<a href="<?php echo url('my-medal-list');?>" class="btn btn-outline-primary">
+							<i class="ti ti-medal"></i> 前往勋章墙管理
+						</a>
+					<?php elseif ($can_purchase):?>
+						<?php if (intval($medal['stock']) <= 0):?>
+							<div class="alert alert-warning mb-0"><i class="ti ti-alert-triangle"></i> 库存不足，暂无法购买</div>
+						<?php elseif (!$on_sale):?>
+							<div class="alert alert-warning mb-0"><i class="ti ti-alert-triangle"></i> 不在售卖时间范围内</div>
+						<?php else:?>
+							<div class="d-flex align-items-center mb-3">
+								<span class="text-muted me-3">价格：</span>
+								<span class="badge bg-success fs-6"><?php echo intval($medal['credits_cost']);?> 积分</span>
+								<span class="text-muted ms-3">库存：<?php echo intval($medal['stock']);?></span>
+							</div>
+							<button type="button"
+								class="btn btn-success"
+								hx-post="<?php echo url('medal-buy-'.intval($medal['id']));?>"
+								hx-target="#buy-result"
+								hx-swap="innerHTML"
+								hx-confirm="<?php echo esc_attr('确认花费 '.intval($medal['credits_cost']).' 积分购买此勋章？');?>">
+								<i class="ti ti-shopping-cart"></i> 积分购买
+							</button>
+							<div id="buy-result" class="mt-2"></div>
+						<?php endif;?>
+					<?php elseif ($can_apply):?>
+						<form method="post" action="<?php echo url('medal-apply-'.intval($medal['id']));?>">
+							<?php echo CsrfService::input();?>
+							<div class="mb-3">
+								<label class="form-label">申请理由 <span class="text-danger">*</span></label>
+								<textarea class="form-control" name="reason" rows="3" required placeholder="请填写申请理由..."></textarea>
+							</div>
+							<?php if (intval($medal['apply_credits']) > 0):?>
+								<div class="alert alert-info small">
+									<i class="ti ti-info-circle"></i> 提交申请需扣除 <?php echo intval($medal['apply_credits']);?> 积分，审核拒绝后退还
+								</div>
+							<?php endif;?>
+							<button type="submit" class="btn btn-warning">
+								<i class="ti ti-send"></i> 提交申请
+							</button>
+						</form>
+					<?php elseif ($can_level):?>
+						<?php if ($user_level >= intval($medal['level_req'])):?>
+							<div class="alert alert-info mb-2">
+								<i class="ti ti-trophy"></i> 您的等级已达标，可领取该勋章
+								<div class="small mt-1">等级要求：Lv <?php echo intval($medal['level_req']);?>；当前等级：Lv <?php echo intval($user_level);?></div>
+							</div>
+							<div class="text-muted small">
+								<i class="ti ti-info-circle"></i> 等级达成勋章由系统每日扫描自动发放，请耐心等待
+							</div>
+						<?php else:?>
+							<div class="alert alert-warning mb-0">
+								<i class="ti ti-trophy-off"></i> 等级未达标
+								<div class="small mt-1">需要 Lv <?php echo intval($medal['level_req']);?>，您当前 Lv <?php echo intval($user_level);?></div>
+							</div>
+						<?php endif;?>
+					<?php elseif (in_array('manual', $channels_arr, true)):?>
+						<div class="alert alert-secondary mb-0">
+							<i class="ti ti-lock"></i> 该勋章仅由管理员手动授予，无法自行获取
+						</div>
+					<?php else:?>
+						<div class="text-muted">暂无可用获取方式</div>
+					<?php endif;?>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+
+<?php include _include(APP_PATH . 'view/htm/footer.inc.htm');?>

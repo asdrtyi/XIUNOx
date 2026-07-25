@@ -1,0 +1,208 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+
+<?php $active = isset($active) ? $active : 'grant'; ?>
+<ul class="nav nav-tabs mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $active=='medal'?'active':'';?>" href="<?php echo url('xyi_medal-medal-list');?>"><i class="ti ti-medal"></i> 勋章</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='category'?'active':'';?>" href="<?php echo url('xyi_medal-category-list');?>"><i class="ti ti-category"></i> 分类</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='grant'?'active':'';?>" href="<?php echo url('xyi_medal-grant-list');?>"><i class="ti ti-hand-click"></i> 手动授予</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='apply'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>"><i class="ti ti-clipboard-check"></i> 审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='order'?'active':'';?>" href="<?php echo url('xyi_medal-order-list');?>"><i class="ti ti-receipt"></i> 订单</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='template'?'active':'';?>" href="<?php echo url('xyi_medal-template-list');?>"><i class="ti ti-bell"></i> 通知模板</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='permission'?'active':'';?>" href="<?php echo url('xyi_medal-permission-list');?>"><i class="ti ti-shield-lock"></i> 权限</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='stats'?'active':'';?>" href="<?php echo url('xyi_medal-stats-list');?>"><i class="ti ti-chart-bar"></i> 统计</a></li>
+</ul>
+
+<div class="x-card mb-3">
+	<div class="card-body">
+		<h6 class="mb-3"><i class="ti ti-users"></i> 第 1 步：搜索并选择用户</h6>
+		<div class="row g-2 mb-3">
+			<div class="col-md-6">
+				<div class="input-group">
+					<input type="text" class="form-control" id="user-search-input" placeholder="按用户名搜索">
+					<button type="button" class="btn btn-primary" id="user-search-btn"><i class="ti ti-search"></i> 搜索</button>
+				</div>
+			</div>
+		</div>
+		<div id="user-search-results" class="mb-3"></div>
+		<div id="user-selected-list" class="mb-3"></div>
+	</div>
+</div>
+
+<div class="x-card mb-3">
+	<div class="card-body">
+		<h6 class="mb-3"><i class="ti ti-medal"></i> 第 2 步：选择勋章</h6>
+		<?php if ($medals):?>
+		<div class="row">
+			<?php foreach ($medals as $m):
+				$mid = intval($m['id']);
+			?>
+			<div class="col-md-3 mb-2">
+				<div class="form-check">
+					<input type="checkbox" class="form-check-input medal-checkbox" name="medal_ids[]" value="<?php echo $mid;?>" id="medal_<?php echo $mid;?>">
+					<label class="form-check-label" for="medal_<?php echo $mid;?>">
+						<?php if (!empty($m['icon'])):?>
+							<img src="<?php echo esc_attr($m['icon']);?>" alt="" style="width:20px;height:20px;" class="me-1">
+						<?php endif;?>
+						<?php echo esc_html($m['name']);?>
+					</label>
+				</div>
+			</div>
+			<?php endforeach;?>
+		</div>
+		<?php else:?>
+		<div class="text-muted">暂无可授予的勋章，请先在勋章管理中创建并启用。</div>
+		<?php endif;?>
+	</div>
+</div>
+
+<div class="x-card">
+	<div class="card-body">
+		<h6 class="mb-3"><i class="ti ti-send"></i> 第 3 步：填写原因并提交</h6>
+		<form method="post" action="<?php echo url('xyi_medal-grant-do');?>" id="grant-form">
+			<?php echo CsrfService::input();?>
+			<div class="mb-3">
+				<label class="form-label">授予原因</label>
+				<textarea class="form-control" name="reason" rows="2" placeholder="（可选）说明授予原因"></textarea>
+			</div>
+			<button type="submit" class="btn btn-primary" id="grant-submit-btn"><i class="ti ti-check"></i> 确认授予</button>
+		</form>
+		<div id="grant-result" class="mt-3" style="display:none;"></div>
+	</div>
+</div>
+
+<script>
+(function(){
+	var csrfToken = '<?php echo CsrfService::getToken();?>';
+	var selectedUids = {};
+
+	function escapeHtml(s) {
+		return String(s).replace(/[&<>"']/g, function(c){
+			return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+		});
+	}
+
+	function renderSelected() {
+		var box = document.getElementById('user-selected-list');
+		var keys = Object.keys(selectedUids);
+		if (keys.length === 0) {
+			box.innerHTML = '<small class="text-muted">未选择用户</small>';
+			return;
+		}
+		var html = '<div class="d-flex flex-wrap gap-2">';
+		for (var k in selectedUids) {
+			var u = selectedUids[k];
+			html += '<span class="badge bg-primary p-2">'
+				+ escapeHtml(u.display_name || u.username)
+				+ ' <button type="button" class="btn-close btn-close-white btn-close-sm ms-1" data-uid="' + k + '"></button>'
+				+ '</span>';
+		}
+		html += '</div>';
+		box.innerHTML = html;
+		box.querySelectorAll('.btn-close').forEach(function(btn){
+			btn.addEventListener('click', function(){
+				delete selectedUids[btn.getAttribute('data-uid')];
+				renderSelected();
+			});
+		});
+	}
+	renderSelected();
+
+	function doSearch() {
+		var kw = document.getElementById('user-search-input').value.trim();
+		var box = document.getElementById('user-search-results');
+		if (kw === '') { box.innerHTML = ''; return; }
+		box.innerHTML = '<small class="text-muted">搜索中...</small>';
+		fetch('<?php echo url('xyi_medal-grant-search');?>&keyword=' + encodeURIComponent(kw), { credentials: 'same-origin' })
+			.then(function(r){ return r.json(); })
+			.then(function(res){
+				if (!res || res.code !== 0 || !res.extra || !res.extra.list) {
+					box.innerHTML = '<small class="text-muted">无结果</small>';
+					return;
+				}
+				var list = res.extra.list;
+				if (list.length === 0) {
+					box.innerHTML = '<small class="text-muted">无结果</small>';
+					return;
+				}
+				var html = '<div class="list-group" style="max-height:300px;overflow-y:auto;">';
+				list.forEach(function(u){
+					var checked = selectedUids[u.uid] ? 'checked' : '';
+					html += '<label class="list-group-item">'
+						+ '<input type="checkbox" class="form-check-input me-2 user-pick" value="' + u.uid + '" ' + checked + '>'
+						+ escapeHtml(u.display_name || u.username)
+						+ ' <small class="text-muted">(UID: ' + u.uid + ')</small>'
+						+ '</label>';
+				});
+				html += '</div>';
+				box.innerHTML = html;
+				box.querySelectorAll('.user-pick').forEach(function(cb){
+					cb.addEventListener('change', function(){
+						var uid = cb.value;
+						var u = null;
+						for (var i = 0; i < list.length; i++) { if (String(list[i].uid) === uid) { u = list[i]; break; } }
+						if (cb.checked && u) {
+							selectedUids[uid] = u;
+						} else {
+							delete selectedUids[uid];
+						}
+						renderSelected();
+					});
+				});
+			})
+			.catch(function(){ box.innerHTML = '<small class="text-danger">搜索失败</small>'; });
+	}
+
+	document.getElementById('user-search-btn').addEventListener('click', doSearch);
+	document.getElementById('user-search-input').addEventListener('keydown', function(e){
+		if (e.key === 'Enter') { e.preventDefault(); doSearch(); }
+	});
+
+	document.getElementById('grant-form').addEventListener('submit', function(e){
+		e.preventDefault();
+		var btn = document.getElementById('grant-submit-btn');
+		btn.disabled = true;
+		btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> 处理中...';
+		var fd = new FormData(this);
+		// 手动追加表单外的勋章勾选（通过 form 属性关联，部分浏览器 FormData 不收）
+		document.querySelectorAll('.medal-checkbox:checked').forEach(function(cb){
+			fd.append('medal_ids[]', cb.value);
+		});
+		// 手动追加选中的用户
+		for (var k in selectedUids) {
+			fd.append('uids[]', k);
+		}
+		fetch(this.action, { method: 'POST', body: fd, credentials: 'same-origin' })
+			.then(function(r){ return r.json(); })
+			.then(function(res){
+				btn.disabled = false;
+				btn.innerHTML = '<i class="ti ti-check"></i> 确认授予';
+				var box = document.getElementById('grant-result');
+				box.style.display = 'block';
+				if (!res) { box.innerHTML = '<div class="alert alert-danger">无响应</div>'; return; }
+				if (res.code === 0 && res.extra) {
+					var g = res.extra.granted || [];
+					var s = res.extra.skipped || [];
+					var html = '<div class="alert alert-success">授予完成：成功 ' + g.length + ' 条，跳过 ' + s.length + ' 条</div>';
+					if (s.length > 0) {
+						html += '<div class="alert alert-warning"><strong>跳过明细：</strong><ul class="mb-0">';
+						s.forEach(function(item){
+							html += '<li>UID ' + item.uid + ' ← 勋章 ' + item.medal_id + '：' + escapeHtml(item.msg) + '</li>';
+						});
+						html += '</ul></div>';
+					}
+					box.innerHTML = html;
+				} else {
+					box.innerHTML = '<div class="alert alert-danger">' + escapeHtml(res.message || '失败') + '</div>';
+				}
+			})
+			.catch(function(){
+				btn.disabled = false;
+				btn.innerHTML = '<i class="ti ti-check"></i> 确认授予';
+				document.getElementById('grant-result').style.display = 'block';
+				document.getElementById('grant-result').innerHTML = '<div class="alert alert-danger">网络错误</div>';
+			});
+	});
+})();
+</script>
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

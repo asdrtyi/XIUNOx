@@ -1,0 +1,16 @@
+<?php
+// xyi_medal 勋章中心 - 用户主页用户名后展示佩戴勋章
+$xyi_medal_set = setting_get('xyi_medal');
+if (!empty($xyi_medal_set['enable_medal_center']) && !empty($user['uid'])) {
+	$xyi_medal_worn = MedalUserService::get_worn_medals($user['uid']);
+	if ($xyi_medal_worn) {
+		echo '<span class="xyi-medal-inline xyi-medal-inline-profile">';
+		foreach ($xyi_medal_worn as $xyi_medal_um) {
+			$xyi_medal_m = MedalService::get($xyi_medal_um['medal_id']);
+			if ($xyi_medal_m) {
+				echo '<img src="'.esc_attr($xyi_medal_m['icon']).'" alt="'.esc_attr($xyi_medal_m['name']).'" class="xyi-medal-icon xyi-medal-icon-lg" data-medal-name="'.esc_attr($xyi_medal_m['name']).'" data-medal-brief="'.esc_attr($xyi_medal_m['brief']).'" data-granted="'.esc_attr(date('Y-m-d', $xyi_medal_um['granted_at'])).'" data-expire="'.esc_attr($xyi_medal_um['expire_at'] ? date('Y-m-d', $xyi_medal_um['expire_at']) : '永久').'" width="22" height="22">';
+			}
+		}
+		echo '</span>';
+	}
+}

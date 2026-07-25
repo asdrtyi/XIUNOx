@@ -1,0 +1,144 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+
+<?php $active = isset($active) ? $active : 'category'; ?>
+<ul class="nav nav-tabs mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $active=='medal'?'active':'';?>" href="<?php echo url('xyi_medal-medal-list');?>"><i class="ti ti-medal"></i> 勋章</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='category'?'active':'';?>" href="<?php echo url('xyi_medal-category-list');?>"><i class="ti ti-category"></i> 分类</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='grant'?'active':'';?>" href="<?php echo url('xyi_medal-grant-list');?>"><i class="ti ti-hand-click"></i> 手动授予</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='apply'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>"><i class="ti ti-clipboard-check"></i> 审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='order'?'active':'';?>" href="<?php echo url('xyi_medal-order-list');?>"><i class="ti ti-receipt"></i> 订单</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='template'?'active':'';?>" href="<?php echo url('xyi_medal-template-list');?>"><i class="ti ti-bell"></i> 通知模板</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='permission'?'active':'';?>" href="<?php echo url('xyi_medal-permission-list');?>"><i class="ti ti-shield-lock"></i> 权限</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='stats'?'active':'';?>" href="<?php echo url('xyi_medal-stats-list');?>"><i class="ti ti-chart-bar"></i> 统计</a></li>
+</ul>
+
+<div class="x-card mb-3">
+	<div class="card-body">
+		<h6 class="mb-3"><i class="ti ti-plus"></i> 新增分类</h6>
+		<form method="post" action="<?php echo url('xyi_medal-category-save');?>" class="row g-2 align-items-end">
+			<?php echo CsrfService::input();?>
+			<div class="col-md-3">
+				<label class="form-label">名称</label>
+				<input type="text" class="form-control" name="name" value="" required>
+			</div>
+			<div class="col-md-4">
+				<label class="form-label">简介</label>
+				<input type="text" class="form-control" name="brief" value="">
+			</div>
+			<div class="col-md-1">
+				<label class="form-label">排序</label>
+				<input type="number" class="form-control" name="rank" value="0">
+			</div>
+			<div class="col-md-2">
+				<div class="form-check mt-4">
+					<input type="checkbox" class="form-check-input" id="cat_new_enable" name="enable" value="1" checked>
+					<label class="form-check-label" for="cat_new_enable">启用</label>
+				</div>
+			</div>
+			<div class="col-md-2">
+				<button type="submit" class="btn btn-primary w-100"><i class="ti ti-plus"></i> 添加</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<div class="x-card">
+	<div class="card-body">
+		<div class="table-responsive">
+			<table class="table table-hover align-middle">
+				<thead>
+					<tr>
+						<th width="60">ID</th>
+						<th>名称</th>
+						<th>简介</th>
+						<th width="80">排序</th>
+						<th width="80">启用</th>
+						<th width="180">操作</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php if ($categories):?>
+						<?php foreach ($categories as $c):
+							$cid = intval($c['id']);
+						?>
+						<tr data-id="<?php echo $cid;?>">
+							<td><?php echo $cid;?></td>
+							<td>
+								<span class="cat-name-display"><?php echo esc_html($c['name']);?></span>
+								<input type="text" class="form-control form-control-sm cat-name-edit d-none" value="<?php echo esc_attr($c['name']);?>">
+							</td>
+							<td>
+								<span class="cat-brief-display text-muted"><?php echo esc_html($c['brief']);?></span>
+								<input type="text" class="form-control form-control-sm cat-brief-edit d-none" value="<?php echo esc_attr($c['brief']);?>">
+							</td>
+							<td>
+								<span class="cat-rank-display"><?php echo esc_html($c['rank']);?></span>
+								<input type="number" class="form-control form-control-sm cat-rank-edit d-none" value="<?php echo esc_attr($c['rank']);?>">
+							</td>
+							<td>
+								<?php if (intval($c['enable']) === 1):?>
+									<span class="badge bg-success">启用</span>
+								<?php else:?>
+									<span class="badge bg-secondary">禁用</span>
+								<?php endif;?>
+							</td>
+							<td>
+								<button type="button" class="btn btn-sm btn-outline-primary cat-edit-btn"><i class="ti ti-edit"></i> 编辑</button>
+								<form method="post" action="<?php echo url('xyi_medal-category-delete-'.$cid);?>" class="d-inline" onsubmit="return confirm('确定删除该分类？');">
+									<?php echo CsrfService::input();?>
+									<button type="submit" class="btn btn-sm btn-outline-danger"><i class="ti ti-trash"></i> 删除</button>
+								</form>
+							</td>
+						</tr>
+						<?php endforeach;?>
+					<?php else:?>
+					<tr><td colspan="6" class="text-center text-muted py-4">暂无分类</td></tr>
+					<?php endif;?>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<script>
+(function(){
+	var csrfToken = '<?php echo CsrfService::getToken();?>';
+	document.querySelectorAll('.cat-edit-btn').forEach(function(btn){
+		btn.addEventListener('click', function(){
+			var tr = btn.closest('tr');
+			var editing = btn.getAttribute('data-editing') === '1';
+			if (!editing) {
+				tr.querySelectorAll('.cat-name-display, .cat-brief-display, .cat-rank-display').forEach(function(el){ el.classList.add('d-none'); });
+				tr.querySelectorAll('.cat-name-edit, .cat-brief-edit, .cat-rank-edit').forEach(function(el){ el.classList.remove('d-none'); });
+				btn.innerHTML = '<i class="ti ti-device-floppy"></i> 保存';
+				btn.setAttribute('data-editing', '1');
+			} else {
+				var id = tr.getAttribute('data-id');
+				var name = tr.querySelector('.cat-name-edit').value;
+				var brief = tr.querySelector('.cat-brief-edit').value;
+				var rank = tr.querySelector('.cat-rank-edit').value;
+				var enable = 1;
+				var formData = new FormData();
+				formData.append('name', name);
+				formData.append('brief', brief);
+				formData.append('rank', rank);
+				formData.append('enable', enable);
+				formData.append('csrf_token', csrfToken);
+				fetch('<?php echo url('xyi_medal-category-save');?>' + '-' + id, {
+					method: 'POST',
+					body: formData,
+					credentials: 'same-origin'
+				}).then(function(r){ return r.json(); }).then(function(res){
+					if (res && res.code === 0) {
+						window.location.reload();
+					} else {
+						alert(res && res.message ? res.message : '保存失败');
+					}
+				}).catch(function(){ alert('网络错误'); });
+			}
+		});
+	});
+})();
+</script>
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

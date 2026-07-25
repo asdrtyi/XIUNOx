@@ -1,0 +1,254 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+
+<?php $active = isset($active) ? $active : 'medal'; ?>
+<ul class="nav nav-tabs mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $active=='medal'?'active':'';?>" href="<?php echo url('xyi_medal-medal-list');?>"><i class="ti ti-medal"></i> 勋章</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='category'?'active':'';?>" href="<?php echo url('xyi_medal-category-list');?>"><i class="ti ti-category"></i> 分类</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='grant'?'active':'';?>" href="<?php echo url('xyi_medal-grant-list');?>"><i class="ti ti-hand-click"></i> 手动授予</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='apply'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>"><i class="ti ti-clipboard-check"></i> 审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='order'?'active':'';?>" href="<?php echo url('xyi_medal-order-list');?>"><i class="ti ti-receipt"></i> 订单</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='template'?'active':'';?>" href="<?php echo url('xyi_medal-template-list');?>"><i class="ti ti-bell"></i> 通知模板</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='permission'?'active':'';?>" href="<?php echo url('xyi_medal-permission-list');?>"><i class="ti ti-shield-lock"></i> 权限</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='stats'?'active':'';?>" href="<?php echo url('xyi_medal-stats-list');?>"><i class="ti ti-chart-bar"></i> 统计</a></li>
+</ul>
+
+<?php
+$save_url = url('xyi_medal-medal-save') . (intval($medal['id']) > 0 ? '-' . intval($medal['id']) : '');
+$icon_type = intval($medal['icon_type']);
+$valid_type = intval($medal['valid_type']);
+$ch_set = array();
+foreach ($channels_arr as $c) { $ch_set[$c] = 1; }
+?>
+
+<div class="x-card">
+	<div class="card-body">
+		<form method="post" action="<?php echo $save_url;?>" id="medal-edit-form">
+			<?php echo CsrfService::input();?>
+
+			<div class="row mb-3">
+				<div class="col-md-6">
+					<label class="form-label">勋章名称 <span class="text-danger">*</span></label>
+					<input type="text" class="form-control" name="name" value="<?php echo esc_attr($medal['name']);?>" required>
+				</div>
+				<div class="col-md-3">
+					<label class="form-label">分类</label>
+					<select class="form-select" name="cid">
+						<option value="0">无分类</option>
+						<?php if ($categories):?>
+							<?php foreach ($categories as $opt_id => $opt_name):?>
+							<option value="<?php echo intval($opt_id);?>" <?php echo intval($medal['cid']) == $opt_id ? 'selected':'';?>><?php echo esc_html($opt_name);?></option>
+							<?php endforeach;?>
+						<?php endif;?>
+					</select>
+				</div>
+				<div class="col-md-3">
+					<label class="form-label">排序</label>
+					<input type="number" class="form-control" name="rank" value="<?php echo esc_attr($medal['rank']);?>">
+				</div>
+			</div>
+
+			<div class="mb-3">
+				<label class="form-label">简介</label>
+				<textarea class="form-control" name="brief" rows="2"><?php echo esc_html($medal['brief']);?></textarea>
+			</div>
+
+			<div class="mb-3">
+				<label class="form-label">图标</label>
+				<div class="row g-2 align-items-end">
+					<div class="col-md-2">
+						<select class="form-select" name="icon_type" id="icon_type">
+							<option value="0" <?php echo $icon_type === 0 ? 'selected':'';?>>上传</option>
+							<option value="1" <?php echo $icon_type === 1 ? 'selected':'';?>>URL</option>
+						</select>
+					</div>
+					<div class="col-md-6" id="icon-upload-wrap" style="display:<?php echo $icon_type === 0 ? 'block':'none';?>;">
+						<input type="file" class="form-control" id="icon_file" accept="image/*">
+					</div>
+					<div class="col-md-6" id="icon-url-wrap" style="display:<?php echo $icon_type === 1 ? 'block':'none';?>;">
+						<input type="text" class="form-control" id="icon_url_input" value="<?php echo esc_attr($medal['icon']);?>" placeholder="输入图片 URL">
+					</div>
+					<div class="col-md-2">
+						<img id="icon_preview" src="<?php echo esc_attr($medal['icon']);?>" alt="" style="width:40px;height:40px;object-fit:contain;<?php echo empty($medal['icon']) ? 'display:none;':'';?>">
+					</div>
+				</div>
+				<input type="hidden" name="icon" id="icon_hidden" value="<?php echo esc_attr($medal['icon']);?>">
+				<small class="text-muted" id="icon-upload-hint">支持 jpg/png/gif/svg/webp，最大 2MB</small>
+			</div>
+
+			<div class="mb-3">
+				<label class="form-label">获取渠道（可多选）</label>
+				<div class="row">
+					<div class="col-md-3"><div class="form-check"><input type="checkbox" class="form-check-input ch-channel" name="channels[]" value="manual" id="ch_manual" <?php echo isset($ch_set['manual']) ? 'checked':'';?>><label class="form-check-label" for="ch_manual">手动授予</label></div></div>
+					<div class="col-md-3"><div class="form-check"><input type="checkbox" class="form-check-input ch-channel" name="channels[]" value="purchase" id="ch_purchase" <?php echo isset($ch_set['purchase']) ? 'checked':'';?>><label class="form-check-label" for="ch_purchase">积分购买</label></div></div>
+					<div class="col-md-3"><div class="form-check"><input type="checkbox" class="form-check-input ch-channel" name="channels[]" value="level" id="ch_level" <?php echo isset($ch_set['level']) ? 'checked':'';?>><label class="form-check-label" for="ch_level">等级达成</label></div></div>
+					<div class="col-md-3"><div class="form-check"><input type="checkbox" class="form-check-input ch-channel" name="channels[]" value="apply" id="ch_apply" <?php echo isset($ch_set['apply']) ? 'checked':'';?>><label class="form-check-label" for="ch_apply">用户申请</label></div></div>
+				</div>
+			</div>
+
+			<div class="x-card mb-3" id="purchase-block" style="display:<?php echo isset($ch_set['purchase']) ? 'block':'none';?>;">
+				<div class="card-body">
+					<h6 class="mb-3"><i class="ti ti-shopping-cart"></i> 购买设置</h6>
+					<div class="row g-2">
+						<div class="col-md-3"><label class="form-label">所需积分</label><input type="number" class="form-control" name="credits_cost" value="<?php echo esc_attr($medal['credits_cost']);?>"></div>
+						<div class="col-md-3"><label class="form-label">库存</label><input type="number" class="form-control" name="stock" value="<?php echo esc_attr($medal['stock']);?>"></div>
+						<div class="col-md-3"><label class="form-label">每人限购</label><input type="number" class="form-control" name="limit_per_user" value="<?php echo esc_attr($medal['limit_per_user']);?>"></div>
+						<div class="col-md-3"><label class="form-label">限购次数</label><input type="number" class="form-control" name="limit_times" value="<?php echo esc_attr($medal['limit_times']);?>"></div>
+						<div class="col-md-3"><label class="form-label">开售时间</label><input type="datetime-local" class="form-control" name="sell_start_str" value="<?php echo esc_attr($sell_start_str);?>"></div>
+						<div class="col-md-3"><label class="form-label">结束时间</label><input type="datetime-local" class="form-control" name="sell_end_str" value="<?php echo esc_attr($sell_end_str);?>"></div>
+					</div>
+				</div>
+			</div>
+
+			<div class="x-card mb-3" id="level-block" style="display:<?php echo isset($ch_set['level']) ? 'block':'none';?>;">
+				<div class="card-body">
+					<h6 class="mb-3"><i class="ti ti-trophy"></i> 等级设置</h6>
+					<div class="row g-2">
+						<div class="col-md-4"><label class="form-label">所需等级</label><input type="number" class="form-control" name="level_req" value="<?php echo esc_attr($medal['level_req']);?>"></div>
+						<div class="col-md-4">
+							<div class="form-check mt-4">
+								<input type="checkbox" class="form-check-input" name="realtime_trigger" value="1" id="realtime_trigger" <?php echo intval($medal['realtime_trigger']) === 1 ? 'checked':'';?>>
+								<label class="form-check-label" for="realtime_trigger">等级变更实时触发发放</label>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="x-card mb-3" id="apply-block" style="display:<?php echo isset($ch_set['apply']) ? 'block':'none';?>;">
+				<div class="card-body">
+					<h6 class="mb-3"><i class="ti ti-clipboard-list"></i> 申请设置</h6>
+					<div class="row g-2">
+						<div class="col-md-3"><label class="form-label">申请扣积分</label><input type="number" class="form-control" name="apply_credits" value="<?php echo esc_attr($medal['apply_credits']);?>"></div>
+						<div class="col-md-3"><label class="form-label">申请所需等级</label><input type="number" class="form-control" name="apply_level_req" value="<?php echo esc_attr($medal['apply_level_req']);?>"></div>
+						<div class="col-md-3"><label class="form-label">需持有勋章ID</label><input type="number" class="form-control" name="apply_medal_req" value="<?php echo esc_attr($medal['apply_medal_req']);?>"></div>
+						<div class="col-md-3"><label class="form-label">每日申请上限</label><input type="number" class="form-control" name="daily_apply_limit" value="<?php echo esc_attr($medal['daily_apply_limit']);?>"></div>
+					</div>
+				</div>
+			</div>
+
+			<div class="x-card mb-3">
+				<div class="card-body">
+					<h6 class="mb-3"><i class="ti ti-clock"></i> 有效期与回收</h6>
+					<div class="row g-2 align-items-end">
+						<div class="col-md-3">
+							<label class="form-label">有效期类型</label>
+							<select class="form-select" name="valid_type" id="valid_type">
+								<option value="0" <?php echo $valid_type === 0 ? 'selected':'';?>>永久</option>
+								<option value="1" <?php echo $valid_type === 1 ? 'selected':'';?>>天数</option>
+							</select>
+						</div>
+						<div class="col-md-3" id="valid-days-wrap" style="display:<?php echo $valid_type === 1 ? 'block':'none';?>;">
+							<label class="form-label">有效天数</label>
+							<input type="number" class="form-control" name="valid_days" value="<?php echo esc_attr($medal['valid_days']);?>">
+						</div>
+						<div class="col-md-3">
+							<div class="form-check mt-4">
+								<input type="checkbox" class="form-check-input" name="auto_reclaim" value="1" id="auto_reclaim" <?php echo intval($medal['auto_reclaim']) === 1 ? 'checked':'';?>>
+								<label class="form-check-label" for="auto_reclaim">到期自动回收</label>
+							</div>
+						</div>
+						<div class="col-md-3">
+							<label class="form-label">到期前提醒天数</label>
+							<input type="number" class="form-control" name="remind_days" value="<?php echo esc_attr($medal['remind_days']);?>">
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="mb-3">
+				<div class="form-check">
+					<input type="checkbox" class="form-check-input" name="enable" value="1" id="enable" <?php echo intval($medal['enable']) === 1 ? 'checked':'';?>>
+					<label class="form-check-label" for="enable">启用该勋章</label>
+				</div>
+			</div>
+
+			<div class="mt-4">
+				<button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> 保存</button>
+				<a href="<?php echo url('xyi_medal-medal-list');?>" class="btn btn-secondary">取消</a>
+			</div>
+		</form>
+	</div>
+</div>
+
+<script>
+(function(){
+	var csrfToken = '<?php echo CsrfService::getToken();?>';
+	var uploadUrl = '<?php echo url('xyi_medal-upload');?>';
+
+	// 渠道切换显隐
+	function refreshChannels() {
+		var checked = {};
+		document.querySelectorAll('.ch-channel').forEach(function(el){
+			checked[el.value] = el.checked;
+		});
+		document.getElementById('purchase-block').style.display = checked.purchase ? 'block' : 'none';
+		document.getElementById('level-block').style.display = checked.level ? 'block' : 'none';
+		document.getElementById('apply-block').style.display = checked.apply ? 'block' : 'none';
+	}
+	document.querySelectorAll('.ch-channel').forEach(function(el){
+		el.addEventListener('change', refreshChannels);
+	});
+
+	// 有效期类型切换
+	var validTypeSel = document.getElementById('valid_type');
+	validTypeSel.addEventListener('change', function(){
+		document.getElementById('valid-days-wrap').style.display = validTypeSel.value === '1' ? 'block' : 'none';
+	});
+
+	// 图标类型切换
+	var iconTypeSel = document.getElementById('icon_type');
+	iconTypeSel.addEventListener('change', function(){
+		var isUpload = iconTypeSel.value === '0';
+		document.getElementById('icon-upload-wrap').style.display = isUpload ? 'block' : 'none';
+		document.getElementById('icon-url-wrap').style.display = isUpload ? 'none' : 'block';
+	});
+
+	// 图标上传
+	document.getElementById('icon_file').addEventListener('change', function(){
+		if (!this.files || !this.files[0]) return;
+		var fd = new FormData();
+		fd.append('file', this.files[0]);
+		fd.append('csrf_token', csrfToken);
+		var hint = document.getElementById('icon-upload-hint');
+		hint.textContent = '上传中...';
+		fetch(uploadUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+			.then(function(r){ return r.json(); })
+			.then(function(res){
+				if (res && res.code === 0 && res.extra && res.extra.url) {
+					document.getElementById('icon_hidden').value = res.extra.url;
+					var preview = document.getElementById('icon_preview');
+					preview.src = res.extra.url;
+					preview.style.display = 'block';
+					hint.textContent = '上传成功';
+				} else {
+					hint.textContent = res && res.message ? res.message : '上传失败';
+				}
+			})
+			.catch(function(){ hint.textContent = '网络错误'; });
+	});
+
+	// URL 输入同步
+	var urlInput = document.getElementById('icon_url_input');
+	if (urlInput) {
+		urlInput.addEventListener('input', function(){
+			document.getElementById('icon_hidden').value = urlInput.value;
+			var preview = document.getElementById('icon_preview');
+			if (urlInput.value) {
+				preview.src = urlInput.value;
+				preview.style.display = 'block';
+			} else {
+				preview.style.display = 'none';
+			}
+		});
+	}
+
+	// 表单提交前：URL 模式同步 hidden 值
+	document.getElementById('medal-edit-form').addEventListener('submit', function(){
+		if (iconTypeSel.value === '1' && urlInput) {
+			document.getElementById('icon_hidden').value = urlInput.value;
+		}
+	});
+})();
+</script>
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

@@ -1,0 +1,157 @@
+<?php include _include(APP_PATH . 'view/htm/header.inc.htm');?>
+
+<div class="container my-3">
+	<div class="d-flex align-items-center justify-content-between mb-3">
+		<h3 class="mb-0"><i class="ti ti-medal text-warning"></i> 我的勋章</h3>
+		<span class="text-muted small">最多可佩戴 <?php echo intval($max_worn);?> 枚</span>
+	</div>
+
+	<form method="post" action="<?php echo url('my-medal-set_worn');?>" id="worn-form">
+		<?php echo CsrfService::input();?>
+
+		<div class="x-card mb-3">
+			<div class="card-header d-flex align-items-center justify-content-between">
+				<span><i class="ti ti-pin"></i> 佩戴中 <small class="text-muted">（拖拽排序，取消勾选即取下）</small></span>
+				<span class="badge bg-primary" id="worn-count"><?php echo count($worn_medals);?>/<?php echo intval($max_worn);?></span>
+			</div>
+			<div class="card-body">
+				<?php if (empty($worn_medals)):?>
+					<div class="text-muted text-center py-3">暂未佩戴任何勋章，可从下方「未佩戴」区勾选</div>
+				<?php else:?>
+					<ul id="worn-list" class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+						<?php foreach ($worn_medals as $um):?>
+						<li class="x-card mb-0 medal-worn-item" draggable="true" style="width:140px;cursor:grab;">
+							<div class="card-body text-center p-2 position-relative">
+								<i class="ti ti-grip-vertical text-muted position-absolute top-0 start-0 m-1" style="font-size:12px;"></i>
+								<?php if (!empty($um['icon'])):?>
+									<img src="<?php echo esc_attr($um['icon']);?>" alt="" style="width:32px;height:32px;object-fit:contain;">
+								<?php else:?>
+									<i class="ti ti-medal" style="font-size:32px;"></i>
+								<?php endif;?>
+								<div class="small text-truncate mt-1" title="<?php echo esc_attr($um['medal_name']);?>"><?php echo esc_html($um['medal_name']);?></div>
+								<div class="form-check mt-1 d-inline-block">
+									<input type="checkbox" class="form-check-input worn-toggle" name="worn_ids[]" value="<?php echo intval($um['id']);?>" id="worn_<?php echo intval($um['id']);?>" checked>
+									<label class="form-check-label small" for="worn_<?php echo intval($um['id']);?>">佩戴</label>
+								</div>
+							</div>
+						</li>
+						<?php endforeach;?>
+					</ul>
+				<?php endif;?>
+			</div>
+		</div>
+
+		<div class="x-card mb-3">
+			<div class="card-header">
+				<i class="ti ti-archive"></i> 未佩戴 <small class="text-muted">（勾选后保存即佩戴）</small>
+			</div>
+			<div class="card-body">
+				<?php if (empty($unworn_medals)):?>
+					<div class="text-muted text-center py-3">没有未佩戴的勋章</div>
+				<?php else:?>
+					<ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+						<?php foreach ($unworn_medals as $um):?>
+						<li class="x-card mb-0" style="width:140px;">
+							<div class="card-body text-center p-2">
+								<?php if (!empty($um['icon'])):?>
+									<img src="<?php echo esc_attr($um['icon']);?>" alt="" style="width:32px;height:32px;object-fit:contain;">
+								<?php else:?>
+									<i class="ti ti-medal" style="font-size:32px;"></i>
+								<?php endif;?>
+								<div class="small text-truncate mt-1" title="<?php echo esc_attr($um['medal_name']);?>"><?php echo esc_html($um['medal_name']);?></div>
+								<div class="form-check mt-1 d-inline-block">
+									<input type="checkbox" class="form-check-input worn-toggle" name="worn_ids[]" value="<?php echo intval($um['id']);?>" id="unworn_<?php echo intval($um['id']);?>">
+									<label class="form-check-label small" for="unworn_<?php echo intval($um['id']);?>">佩戴</label>
+								</div>
+							</div>
+						</li>
+						<?php endforeach;?>
+					</ul>
+				<?php endif;?>
+			</div>
+		</div>
+
+		<div class="mb-3">
+			<button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> 保存佩戴设置</button>
+			<a href="<?php echo url('medal-list');?>" class="btn btn-outline-secondary"><i class="ti ti-medal"></i> 去勋章中心</a>
+		</div>
+	</form>
+
+	<?php if (!empty($recent_applies)):?>
+	<div class="x-card">
+		<div class="card-header"><i class="ti ti-clipboard-list"></i> 最近申请记录</div>
+		<div class="card-body">
+			<div class="table-responsive">
+				<table class="table table-sm align-middle">
+					<thead>
+						<tr><th>勋章</th><th>理由</th><th width="90">状态</th><th width="140">时间</th></tr>
+					</thead>
+					<tbody>
+						<?php foreach ($recent_applies as $a):
+							$st = intval($a['status']);
+							$st_text = $st === 0 ? '待审核' : ($st === 1 ? '已通过' : '已拒绝');
+							$st_cls = $st === 0 ? 'warning' : ($st === 1 ? 'success' : 'danger');
+						?>
+						<tr>
+							<td><?php echo esc_html(isset($medal_names[intval($a['medal_id'])]) ? $medal_names[intval($a['medal_id'])] : ('#'.intval($a['medal_id'])));?></td>
+							<td class="small text-muted"><?php echo esc_html(mb_strimwidth((string)$a['reason'], 0, 40, '...'));?></td>
+							<td><span class="badge bg-<?php echo esc_attr($st_cls);?>"><?php echo esc_html($st_text);?></span></td>
+							<td class="small"><?php echo esc_html(date('Y-m-d H:i', intval($a['create_time'])));?></td>
+						</tr>
+						<?php endforeach;?>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+	<?php endif;?>
+</div>
+
+<script>
+(function(){
+	var wornList = document.getElementById('worn-list');
+	if (!wornList) return;
+	var dragSrc = null;
+
+	wornList.addEventListener('dragstart', function(e){
+		var target = e.target.closest('.medal-worn-item');
+		if (!target) return;
+		dragSrc = target;
+		target.style.opacity = '0.4';
+		try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', target.getAttribute('data-id') || ''); } catch (err) {}
+	});
+	wornList.addEventListener('dragend', function(){
+		if (dragSrc) dragSrc.style.opacity = '';
+		dragSrc = null;
+	});
+	wornList.addEventListener('dragover', function(e){
+		if (!dragSrc) return;
+		e.preventDefault();
+		try { e.dataTransfer.dropEffect = 'move'; } catch (err) {}
+		var target = e.target.closest('.medal-worn-item');
+		if (!target || target === dragSrc) return;
+		var rect = target.getBoundingClientRect();
+		var midpoint = rect.left + rect.width / 2;
+		if (e.clientX < midpoint) {
+			wornList.insertBefore(dragSrc, target);
+		} else {
+			wornList.insertBefore(dragSrc, target.nextSibling);
+		}
+	});
+	wornList.addEventListener('drop', function(e){
+		e.preventDefault();
+	});
+
+	// 实时更新佩戴计数
+	function refreshCount() {
+		var checked = document.querySelectorAll('.worn-toggle:checked').length;
+		var el = document.getElementById('worn-count');
+		if (el) el.textContent = checked + '/' + '<?php echo intval($max_worn);?>';
+	}
+	document.querySelectorAll('.worn-toggle').forEach(function(cb){
+		cb.addEventListener('change', refreshCount);
+	});
+})();
+</script>
+
+<?php include _include(APP_PATH . 'view/htm/footer.inc.htm');?>

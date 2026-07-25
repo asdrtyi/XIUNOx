@@ -1,0 +1,52 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+
+<?php $active = isset($active) ? $active : 'template'; ?>
+<ul class="nav nav-tabs mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $active=='medal'?'active':'';?>" href="<?php echo url('xyi_medal-medal-list');?>"><i class="ti ti-medal"></i> 勋章</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='category'?'active':'';?>" href="<?php echo url('xyi_medal-category-list');?>"><i class="ti ti-category"></i> 分类</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='grant'?'active':'';?>" href="<?php echo url('xyi_medal-grant-list');?>"><i class="ti ti-hand-click"></i> 手动授予</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='apply'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>"><i class="ti ti-clipboard-check"></i> 审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='order'?'active':'';?>" href="<?php echo url('xyi_medal-order-list');?>"><i class="ti ti-receipt"></i> 订单</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='template'?'active':'';?>" href="<?php echo url('xyi_medal-template-list');?>"><i class="ti ti-bell"></i> 通知模板</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='permission'?'active':'';?>" href="<?php echo url('xyi_medal-permission-list');?>"><i class="ti ti-shield-lock"></i> 权限</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='stats'?'active':'';?>" href="<?php echo url('xyi_medal-stats-list');?>"><i class="ti ti-chart-bar"></i> 统计</a></li>
+</ul>
+
+<div class="alert alert-info">
+	<i class="ti ti-info-circle"></i> 可用变量：<code>{username}</code> 用户名 · <code>{medal_name}</code> 勋章名 · <code>{reason}</code> 原因 · <code>{expire_date}</code> 到期日期 · <code>{operator}</code> 操作者
+</div>
+
+<form method="post" action="<?php echo url('xyi_medal-template-save');?>">
+	<?php echo CsrfService::input();?>
+	<?php
+	$events = array(
+		'on_grant' => array('title' => '授予勋章通知', 'icon' => 'ti-medal'),
+		'on_revoke' => array('title' => '回收勋章通知', 'icon' => 'ti-backspace'),
+		'on_apply_rejected' => array('title' => '申请被拒通知', 'icon' => 'ti-clipboard-x'),
+		'on_expire_remind' => array('title' => '到期提醒通知', 'icon' => 'ti-clock-hour-4'),
+	);
+	?>
+	<?php foreach ($events as $ev => $cfg):
+		$tpl = isset($templates[$ev]) ? $templates[$ev] : array('title' => '', 'content' => '');
+	?>
+	<div class="x-card mb-3">
+		<div class="card-body">
+			<h6 class="mb-3"><i class="ti <?php echo $cfg['icon'];?>"></i> <?php echo esc_html($cfg['title']);?></h6>
+			<div class="mb-2">
+				<label class="form-label">标题</label>
+				<input type="text" class="form-control" name="<?php echo esc_attr($ev);?>_title" value="<?php echo esc_attr(isset($tpl['title']) ? $tpl['title'] : '');?>">
+			</div>
+			<div>
+				<label class="form-label">内容</label>
+				<textarea class="form-control" name="<?php echo esc_attr($ev);?>_content" rows="3"><?php echo esc_html(isset($tpl['content']) ? $tpl['content'] : '');?></textarea>
+			</div>
+		</div>
+	</div>
+	<?php endforeach;?>
+
+	<div class="mt-3">
+		<button type="submit" class="btn btn-primary"><i class="ti ti-device-floppy"></i> 保存全部模板</button>
+	</div>
+</form>
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

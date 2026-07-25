@@ -1,0 +1,95 @@
+<?php include _include(ADMIN_PATH . 'view/htm/header.inc.htm');?>
+
+<?php $active = isset($active) ? $active : 'stats'; ?>
+<ul class="nav nav-tabs mb-3">
+	<li class="nav-item"><a class="nav-link <?php echo $active=='medal'?'active':'';?>" href="<?php echo url('xyi_medal-medal-list');?>"><i class="ti ti-medal"></i> 勋章</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='category'?'active':'';?>" href="<?php echo url('xyi_medal-category-list');?>"><i class="ti ti-category"></i> 分类</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='grant'?'active':'';?>" href="<?php echo url('xyi_medal-grant-list');?>"><i class="ti ti-hand-click"></i> 手动授予</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='apply'?'active':'';?>" href="<?php echo url('xyi_medal-apply-list');?>"><i class="ti ti-clipboard-check"></i> 审核</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='order'?'active':'';?>" href="<?php echo url('xyi_medal-order-list');?>"><i class="ti ti-receipt"></i> 订单</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='template'?'active':'';?>" href="<?php echo url('xyi_medal-template-list');?>"><i class="ti ti-bell"></i> 通知模板</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='permission'?'active':'';?>" href="<?php echo url('xyi_medal-permission-list');?>"><i class="ti ti-shield-lock"></i> 权限</a></li>
+	<li class="nav-item"><a class="nav-link <?php echo $active=='stats'?'active':'';?>" href="<?php echo url('xyi_medal-stats-list');?>"><i class="ti ti-chart-bar"></i> 统计</a></li>
+</ul>
+
+<div class="x-card mb-3">
+	<div class="card-body">
+		<h6 class="mb-3"><i class="ti ti-chart-line"></i> 近 30 天发放趋势</h6>
+		<div class="xyi-medal-trend">
+			<?php foreach ($trend as $t):
+				$height_pct = $trend_max > 0 ? max(2, intval($t['count'] / $trend_max * 100)) : 2;
+			?>
+			<div class="xyi-medal-trend-bar" title="<?php echo esc_attr($t['date'].': '.$t['count']);?>" style="height:<?php echo $height_pct;?>%;">
+				<span class="xyi-medal-trend-num"><?php echo intval($t['count']);?></span>
+			</div>
+			<?php endforeach;?>
+		</div>
+		<div class="xyi-medal-trend-labels">
+			<?php foreach ($trend as $i => $t): ?>
+				<?php if ($i % 5 === 0): ?>
+				<span class="xyi-medal-trend-label"><?php echo esc_html($t['date']);?></span>
+				<?php else: ?>
+				<span class="xyi-medal-trend-label"></span>
+				<?php endif;?>
+			<?php endforeach;?>
+		</div>
+	</div>
+</div>
+
+<div class="x-card">
+	<div class="card-body">
+		<h6 class="mb-3"><i class="ti ti-list-details"></i> 勋章持有统计</h6>
+		<div class="table-responsive">
+			<table class="table table-hover align-middle">
+				<thead>
+					<tr>
+						<th width="60">ID</th>
+						<th>勋章</th>
+						<th width="80">状态</th>
+						<th width="100">当前持有</th>
+						<th width="100">累计发放</th>
+						<th width="100">已回收</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php if ($stats):?>
+						<?php foreach ($stats as $s):?>
+						<tr>
+							<td><?php echo intval($s['id']);?></td>
+							<td>
+								<?php if (!empty($s['icon'])):?>
+									<img src="<?php echo esc_attr($s['icon']);?>" alt="" style="width:20px;height:20px;" class="me-1">
+								<?php endif;?>
+								<?php echo esc_html($s['name']);?>
+							</td>
+							<td>
+								<?php if (intval($s['enable']) === 1):?>
+									<span class="badge bg-success">启用</span>
+								<?php else:?>
+									<span class="badge bg-secondary">禁用</span>
+								<?php endif;?>
+							</td>
+							<td><strong><?php echo intval($s['active']);?></strong></td>
+							<td><?php echo intval($s['total']);?></td>
+							<td><?php echo intval($s['revoked']);?></td>
+						</tr>
+						<?php endforeach;?>
+					<?php else:?>
+					<tr><td colspan="6" class="text-center text-muted py-4">暂无数据</td></tr>
+					<?php endif;?>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+<style>
+.xyi-medal-trend { display:flex; align-items:flex-end; height:160px; gap:2px; }
+.xyi-medal-trend-bar { flex:1; min-width:6px; background:linear-gradient(180deg,#4dabf7,#1c7ed6); border-radius:2px 2px 0 0; position:relative; transition:height .2s; }
+.xyi-medal-trend-bar:hover { background:linear-gradient(180deg,#74c0fc,#1971c2); }
+.xyi-medal-trend-num { position:absolute; top:-18px; left:50%; transform:translateX(-50%); font-size:10px; color:#495057; }
+.xyi-medal-trend-labels { display:flex; gap:2px; margin-top:4px; }
+.xyi-medal-trend-label { flex:1; min-width:6px; text-align:center; font-size:10px; color:#868e96; }
+</style>
+
+<?php include _include(ADMIN_PATH . 'view/htm/footer.inc.htm');?>

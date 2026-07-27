@@ -1,0 +1,13 @@
+<?php
+// hook/footer_js_after.htm
+// 全局 JS 注入（用于头像框图层渲染与浮层提示）
+?>
+<script src="<?php echo $conf['view_url'].'../plugin/xyi_avatar_frame/static/js/avatarframe.js?v='.$conf['static_version']; ?>"></script>
+<script>
+window.XYI_AVATAR_FRAME_I18N = window.XYI_AVATAR_FRAME_I18N || {
+    frameTitle: '<?php echo lang('xyi_avatar_frame_tooltip_title'); ?>',
+    obtain: '<?php echo lang('xyi_avatar_frame_obtain_time'); ?>',
+    expire: '<?php echo lang('xyi_avatar_frame_expire_time'); ?>',
+    desc: '<?php echo lang('xyi_avatar_frame_description'); ?>'
+};
+</script>

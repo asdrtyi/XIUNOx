@@ -1,0 +1,137 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+$frameId = isset($frame['frame_id']) ? $frame['frame_id'] : 0;
+$methods = $frame ? XyiAvatarFrameService::parseMethods($frame['obtain_methods']) : array();
+?>
+<?php include _include(APP_PATH.'plugin/xyi_avatar_frame/admin/view/htm/_nav.htm'); ?>
+
+<div class="x-card">
+    <div class="x-card-body">
+        <h2 class="h5 mb-3">
+            <i class="ti ti-edit me-2"></i><?php echo $frameId ? lang('xyi_avatar_frame_admin_edit') : lang('xyi_avatar_frame_admin_create'); ?>
+        </h2>
+        <form method="post" action="<?php echo url('admin-xyi_avatar_frame_admin-frame'); ?>" id="xyi-frame-form">
+            <?php echo CsrfService::input(); ?>
+            <input type="hidden" name="op" value="save">
+            <input type="hidden" name="frame_id" value="<?php echo $frameId; ?>">
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label required"><?php echo lang('xyi_avatar_frame_frame_name'); ?></label>
+                    <input type="text" name="name" class="form-control" value="<?php echo esc_attr(isset($frame['name']) ? $frame['name'] : ''); ?>" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_admin_category'); ?></label>
+                    <select name="cid" class="form-select">
+                        <?php foreach ($categories as $c) { ?>
+                            <option value="<?php echo $c['cid']; ?>"<?php echo (isset($frame['cid']) && $frame['cid'] == $c['cid']) ? ' selected' : ''; ?>><?php echo esc_html($c['name']); ?></option>
+                        <?php } ?>
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_description'); ?></label>
+                    <textarea name="description" class="form-control" rows="2"><?php echo esc_html(isset($frame['description']) ? $frame['description'] : ''); ?></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_preview'); ?> URL</label>
+                    <input type="text" name="preview_url" class="form-control" value="<?php echo esc_attr(isset($frame['preview_url']) ? $frame['preview_url'] : ''); ?>" placeholder="外链 URL">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_material'); ?> URL（用于头像叠加）</label>
+                    <input type="text" name="material_url" class="form-control" value="<?php echo esc_attr(isset($frame['material_url']) ? $frame['material_url'] : ''); ?>" placeholder="透明 PNG 素材">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_obtain_methods'); ?></label>
+                    <div class="d-flex flex-wrap gap-3">
+                        <?php foreach (array('manual', 'buy', 'level', 'apply') as $m) { ?>
+                            <div class="form-check">
+                                <input type="checkbox" name="obtain_methods[]" value="<?php echo $m; ?>" class="form-check-input" id="xyi-method-<?php echo $m; ?>"<?php echo in_array($m, $methods) ? ' checked' : ''; ?>>
+                                <label class="form-check-label" for="xyi-method-<?php echo $m; ?>"><?php echo lang('xyi_avatar_frame_method_'.$m); ?></label>
+                            </div>
+                        <?php } ?>
+                    </div>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_credits'); ?>价格</label>
+                    <input type="number" name="credits_price" class="form-control" value="<?php echo intval(isset($frame['credits_price']) ? $frame['credits_price'] : 0); ?>" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_stock'); ?>（-1=<?php echo lang('xyi_avatar_frame_unlimited'); ?>）</label>
+                    <input type="number" name="stock" class="form-control" value="<?php echo intval(isset($frame['stock']) ? $frame['stock'] : -1); ?>" min="-1">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_limit_per_user'); ?></label>
+                    <input type="number" name="limit_per_user" class="form-control" value="<?php echo intval(isset($frame['limit_per_user']) ? $frame['limit_per_user'] : 0); ?>" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_level_required'); ?></label>
+                    <input type="number" name="level_required" class="form-control" value="<?php echo intval(isset($frame['level_required']) ? $frame['level_required'] : 0); ?>" min="0">
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_valid_days'); ?>（0=<?php echo lang('xyi_avatar_frame_permanent'); ?>）</label>
+                    <input type="number" name="valid_days" class="form-control" value="<?php echo intval(isset($frame['valid_days']) ? $frame['valid_days'] : 0); ?>" min="0">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_sort'); ?></label>
+                    <input type="number" name="sort" class="form-control" value="<?php echo intval(isset($frame['sort']) ? $frame['sort'] : 0); ?>">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_shelf_time'); ?> 开始</label>
+                    <input type="text" name="shelf_start" class="form-control" value="<?php echo isset($frame['shelf_start']) && $frame['shelf_start'] ? date('Y-m-d H:i', $frame['shelf_start']) : ''; ?>" placeholder="留空=不限">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label"><?php echo lang('xyi_avatar_frame_shelf_time'); ?> 结束</label>
+                    <input type="text" name="shelf_end" class="form-control" value="<?php echo isset($frame['shelf_end']) && $frame['shelf_end'] ? date('Y-m-d H:i', $frame['shelf_end']) : ''; ?>" placeholder="留空=不限">
+                </div>
+
+                <div class="col-md-6 d-flex align-items-end gap-3">
+                    <div class="form-check">
+                        <input type="checkbox" name="auto_reclaim" value="1" class="form-check-input" id="xyi-auto-reclaim"<?php echo (!isset($frame['auto_reclaim']) || $frame['auto_reclaim']) ? ' checked' : ''; ?>>
+                        <label class="form-check-label" for="xyi-auto-reclaim"><?php echo lang('xyi_avatar_frame_auto_reclaim'); ?></label>
+                    </div>
+                </div>
+                <div class="col-md-6 d-flex align-items-end gap-3">
+                    <div class="form-check">
+                        <input type="checkbox" name="enable" value="1" class="form-check-input" id="xyi-enable"<?php echo (!isset($frame['enable']) || $frame['enable']) ? ' checked' : ''; ?>>
+                        <label class="form-check-label" for="xyi-enable"><?php echo lang('xyi_avatar_frame_status'); ?>：<?php echo lang('xyi_avatar_frame_enabled'); ?></label>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-check me-1"></i><?php echo lang('save'); ?>
+                    </button>
+                    <a href="<?php echo url('admin-xyi_avatar_frame_admin-frame'); ?>" class="btn btn-secondary">
+                        <i class="ti ti-x me-1"></i><?php echo lang('back'); ?>
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// 上架时间转换为时间戳提交
+(function(){
+    var form = document.getElementById('xyi-frame-form');
+    form.addEventListener('submit', function(e){
+        var sInput = form.querySelector('[name=shelf_start]');
+        var eInput = form.querySelector('[name=shelf_end]');
+        if (sInput && sInput.value) {
+            var t = Math.floor(new Date(sInput.value.replace(' ', 'T')).getTime() / 1000);
+            sInput.value = t;
+        } else if (sInput) {
+            sInput.value = 0;
+        }
+        if (eInput && eInput.value) {
+            var t2 = Math.floor(new Date(eInput.value.replace(' ', 'T')).getTime() / 1000);
+            eInput.value = t2;
+        } else if (eInput) {
+            eInput.value = 0;
+        }
+    });
+})();
+</script>

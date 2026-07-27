@@ -1,0 +1,21 @@
+{
+    "name": "头像框中心",
+    "brief": "头像框管理、手动授予、积分购买、等级自动获取、申请审核、全局头像佩戴、个人中心入口、通知模板",
+    "version": "1.0.0",
+    "bbs_version": "5.1",
+    "type": "plugin",
+    "hooks_rank": {
+        "index_route_case_end.php": 100,
+        "admin_index_route_case_end.php": 100,
+        "model_route_table_end.php": 100,
+        "model_inc_file.php": 100,
+        "avatar_component_frame.php": 100,
+        "my_sidebar_nav_item_after.htm": 100,
+        "header_link_after.htm": 100,
+        "footer_js_after.htm": 100,
+        "lang_zh_cn_bbs.php": 100,
+        "model_cron_daily_end.php": 100,
+        "model_cron_5_minutes_end.php": 100
+    },
+    "overwrites_rank": {}
+}

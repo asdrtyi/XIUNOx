@@ -1,0 +1,51 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+?>
+<!-- 后台头像框中心头部导航（公共） -->
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">
+        <i class="ti ti-frame me-2"></i><?php echo lang('xyi_avatar_frame_admin'); ?>
+    </h1>
+</div>
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_af_active == 'frame' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-frame'); ?>">
+            <i class="ti ti-frame me-1"></i><?php echo lang('xyi_avatar_frame_admin_frame'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_af_active == 'category' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-category'); ?>">
+            <i class="ti ti-category me-1"></i><?php echo lang('xyi_avatar_frame_admin_category'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_af_active == 'grant' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-grant'); ?>">
+            <i class="ti ti-user-plus me-1"></i><?php echo lang('xyi_avatar_frame_admin_grant'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_af_active == 'application' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-application'); ?>">
+            <i class="ti ti-clipboard-list me-1"></i><?php echo lang('xyi_avatar_frame_admin_application'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_af_active == 'order' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-order'); ?>">
+            <i class="ti ti-receipt me-1"></i><?php echo lang('xyi_avatar_frame_admin_order'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_af_active == 'template' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-template'); ?>">
+            <i class="ti ti-mail me-1"></i><?php echo lang('xyi_avatar_frame_admin_template'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_af_active == 'permission' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-permission'); ?>">
+            <i class="ti ti-shield-lock me-1"></i><?php echo lang('xyi_avatar_frame_admin_permission'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $xyi_af_active == 'stats' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-stats'); ?>">
+            <i class="ti ti-chart-bar me-1"></i><?php echo lang('xyi_avatar_frame_admin_stats'); ?>
+        </a>
+    </li>
+</ul>

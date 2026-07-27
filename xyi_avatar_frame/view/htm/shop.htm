@@ -1,0 +1,133 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+?>
+<!-- 头像框商城 -->
+<div class="xyi-avatar-frame-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+        <h1 class="h3 mb-0">
+            <i class="ti ti-frame me-2"></i><?php echo lang('xyi_avatar_frame_shop'); ?>
+        </h1>
+        <a href="<?php echo url('xyi_avatar_frame-my'); ?>" class="btn btn-outline-primary btn-sm">
+            <i class="ti ti-user me-1"></i><?php echo lang('xyi_avatar_frame_my_nav'); ?>
+        </a>
+    </div>
+
+    <!-- 分类筛选 -->
+    <div class="mb-3 d-flex flex-wrap gap-2">
+        <a href="<?php echo url('xyi_avatar_frame-shop'); ?>" class="btn btn-sm <?php echo empty($cid) ? 'btn-primary' : 'btn-outline-secondary'; ?>"><?php echo lang('all'); ?></a>
+        <?php foreach ($categories as $c) { ?>
+            <a href="<?php echo url('xyi_avatar_frame-shop'); ?>?cid=<?php echo $c['cid']; ?>" class="btn btn-sm <?php echo $cid == $c['cid'] ? 'btn-primary' : 'btn-outline-secondary'; ?>"><?php echo esc_html($c['name']); ?></a>
+        <?php } ?>
+    </div>
+
+    <?php if (empty($frames)) { ?>
+        <div class="x-card p-4 text-center text-muted">
+            <i class="ti ti-mood-empty display-4 d-block mb-2"></i>
+            <?php echo lang('xyi_avatar_frame_no_frame'); ?>
+        </div>
+    <?php } else { ?>
+        <div class="row g-3">
+            <?php foreach ($frames as $f) {
+                $methods = XyiAvatarFrameService::parseMethods($f['obtain_methods']);
+                $owned = isset($myFrameIds[$f['frame_id']]);
+            ?>
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="x-card h-100" id="xyi-frame-card-<?php echo $f['frame_id']; ?>">
+                        <div class="xyi-avatar-frame-card-preview position-relative text-center p-3">
+                            <!-- 头像框预览（叠加效果展示） -->
+                            <div class="xyi-avatar-frame-card-avatar mx-auto position-relative xyi-avatar-frame-placeholder rounded-circle" style="width:80px;height:80px;background:#adb5bd;">
+                                <span class="position-absolute top-50 start-50 translate-middle text-white small">头像</span>
+                                <?php if (!empty($f['material_url'])) { ?>
+                                    <img src="<?php echo esc_attr($f['material_url']); ?>" alt="" class="xyi-avatar-frame-card-frame-layer" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+                                <?php } ?>
+                            </div>
+                        </div>
+                        <div class="x-card-body p-2">
+                            <h3 class="h6 mb-1 text-truncate" title="<?php echo esc_attr($f['name']); ?>"><?php echo esc_html($f['name']); ?></h3>
+                            <p class="small text-muted text-truncate mb-2"><?php echo esc_html($f['description']); ?></p>
+                            <div class="mb-2">
+                                <?php foreach ($methods as $m) { ?>
+                                    <span class="badge bg-light text-dark me-1"><?php echo lang('xyi_avatar_frame_method_'.$m); ?></span>
+                                <?php } ?>
+                            </div>
+                            <div class="small text-muted mb-2">
+                                <?php if (in_array('buy', $methods)) { ?>
+                                    <div><i class="ti ti-coin me-1"></i><?php echo intval($f['credits_price']); ?> <?php echo lang('xyi_avatar_frame_credits'); ?></div>
+                                <?php } ?>
+                                <?php if (in_array('level', $methods) && $f['level_required'] > 0) { ?>
+                                    <div><i class="ti ti-trophy me-1"></i><?php echo lang('xyi_avatar_frame_level_required'); ?>：<?php echo intval($f['level_required']); ?></div>
+                                <?php } ?>
+                                <?php if ($f['valid_days'] > 0) { ?>
+                                    <div><i class="ti ti-clock me-1"></i><?php echo intval($f['valid_days']); ?> <?php echo lang('xyi_avatar_frame_days'); ?></div>
+                                <?php } else { ?>
+                                    <div><i class="ti ti-infinity me-1"></i><?php echo lang('xyi_avatar_frame_permanent'); ?></div>
+                                <?php } ?>
+                            </div>
+
+                            <div class="d-grid gap-1">
+                                <?php if ($owned) { ?>
+                                    <button type="button" class="btn btn-success btn-sm" disabled>
+                                        <i class="ti ti-check me-1"></i><?php echo lang('xyi_avatar_frame_owned'); ?>
+                                    </button>
+                                <?php } else { ?>
+                                    <?php if (in_array('buy', $methods)) { ?>
+                                        <form method="post" action="<?php echo url('xyi_avatar_frame'); ?>" data-xyi-frame-buy="<?php echo $f['frame_id']; ?>">
+                                            <?php echo CsrfService::input(); ?>
+                                            <input type="hidden" name="op" value="buy">
+                                            <input type="hidden" name="frame_id" value="<?php echo $f['frame_id']; ?>">
+                                            <button type="submit" class="btn btn-primary btn-sm w-100">
+                                                <i class="ti ti-shopping-cart me-1"></i><?php echo lang('xyi_avatar_frame_buy'); ?>
+                                            </button>
+                                        </form>
+                                    <?php } ?>
+                                    <?php if (in_array('apply', $methods)) { ?>
+                                        <button type="button" class="btn btn-outline-primary btn-sm" data-xyi-frame-apply="<?php echo $f['frame_id']; ?>" data-xyi-frame-name="<?php echo esc_attr($f['name']); ?>">
+                                            <i class="ti ti-edit me-1"></i><?php echo lang('xyi_avatar_frame_apply'); ?>
+                                        </button>
+                                    <?php } ?>
+                                    <?php if (in_array('level', $methods)) { ?>
+                                        <button type="button" class="btn btn-outline-secondary btn-sm" disabled>
+                                            <i class="ti ti-trophy me-1"></i><?php echo lang('xyi_avatar_frame_method_level'); ?> <?php echo intval($f['level_required']); ?>
+                                        </button>
+                                    <?php } ?>
+                                <?php } ?>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php } ?>
+        </div>
+        <nav class="mt-3"><?php echo $pagination; ?></nav>
+    <?php } ?>
+</div>
+
+<!-- 申请 Modal -->
+<div class="modal fade" id="xyi-apply-modal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="<?php echo url('xyi_avatar_frame'); ?>" id="xyi-apply-form">
+                <?php echo CsrfService::input(); ?>
+                <input type="hidden" name="op" value="apply">
+                <input type="hidden" name="frame_id" id="xyi-apply-frame-id" value="0">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="ti ti-edit me-2"></i><?php echo lang('xyi_avatar_frame_apply'); ?>：<span id="xyi-apply-frame-name"></span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_apply_reason'); ?></label>
+                        <textarea name="reason" class="form-control" rows="4" maxlength="200" placeholder="请填写申请理由（选填）"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-check me-1"></i>提交申请
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

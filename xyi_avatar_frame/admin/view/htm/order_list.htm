@@ -1,0 +1,50 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+?>
+<?php include _include(APP_PATH.'plugin/xyi_avatar_frame/admin/view/htm/_nav.htm'); ?>
+
+<div class="x-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th width="60">订单ID</th>
+                    <th width="120"><?php echo lang('xyi_avatar_frame_username'); ?></th>
+                    <th><?php echo lang('xyi_avatar_frame_frame_name'); ?></th>
+                    <th width="100"><?php echo lang('xyi_avatar_frame_credits'); ?></th>
+                    <th width="80"><?php echo lang('xyi_avatar_frame_status'); ?></th>
+                    <th width="160"><?php echo lang('xyi_avatar_frame_order_date'); ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($orders)) { ?>
+                    <tr><td colspan="6" class="text-center text-muted py-4"><?php echo lang('xyi_avatar_frame_no_data'); ?></td></tr>
+                <?php } else { foreach ($orders as $o) {
+                    $u = isset($usersById[$o['uid']]) ? $usersById[$o['uid']] : array();
+                    $f = isset($framesById[$o['frame_id']]) ? $framesById[$o['frame_id']] : array();
+                ?>
+                    <tr>
+                        <td><?php echo $o['order_id']; ?></td>
+                        <td>
+                            <?php if (!empty($u)) { ?>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="<?php echo esc_attr($u['avatar_url']); ?>" class="rounded-circle" style="width:24px;height:24px;">
+                                    <span><?php echo esc_html($u['display_name']); ?></span>
+                                </div>
+                            <?php } else { echo $o['uid']; } ?>
+                        </td>
+                        <td><?php echo esc_html($f ? $f['name'] : '已删除'); ?></td>
+                        <td><?php echo intval($o['credits']); ?></td>
+                        <td>
+                            <span class="badge <?php echo $o['status'] == 1 ? 'bg-success' : 'bg-secondary'; ?>">
+                                <?php echo $o['status'] == 1 ? '成功' : '失败'; ?>
+                            </span>
+                        </td>
+                        <td class="small"><?php echo date('Y-m-d H:i', $o['create_date']); ?></td>
+                    </tr>
+                <?php } } ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<nav class="mt-3"><?php echo $pagination; ?></nav>

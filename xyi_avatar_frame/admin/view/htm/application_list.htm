@@ -1,0 +1,139 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+?>
+<?php include _include(APP_PATH.'plugin/xyi_avatar_frame/admin/view/htm/_nav.htm'); ?>
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item">
+        <a class="nav-link<?php echo $status === '' || $status === '0' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-application-0'); ?>">
+            <?php echo lang('xyi_avatar_frame_apply_status_0'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $status === '1' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-application-1'); ?>">
+            <?php echo lang('xyi_avatar_frame_apply_status_1'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $status === '2' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-application-2'); ?>">
+            <?php echo lang('xyi_avatar_frame_apply_status_2'); ?>
+        </a>
+    </li>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $status === 'all' ? ' active' : ''; ?>" href="<?php echo url('admin-xyi_avatar_frame_admin-application-all'); ?>">全部</a>
+    </li>
+</ul>
+
+<div class="x-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th width="60">ID</th>
+                    <th width="120"><?php echo lang('xyi_avatar_frame_username'); ?></th>
+                    <th><?php echo lang('xyi_avatar_frame_frame_name'); ?></th>
+                    <th><?php echo lang('xyi_avatar_frame_apply_reason'); ?></th>
+                    <th width="80"><?php echo lang('xyi_avatar_frame_status'); ?></th>
+                    <th width="140"><?php echo lang('xyi_avatar_frame_create_date'); ?></th>
+                    <th width="140"><?php echo lang('xyi_avatar_frame_review_date'); ?></th>
+                    <th width="120">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($apps)) { ?>
+                    <tr><td colspan="8" class="text-center text-muted py-4"><?php echo lang('xyi_avatar_frame_no_data'); ?></td></tr>
+                <?php } else { foreach ($apps as $a) {
+                    $u = isset($usersById[$a['uid']]) ? $usersById[$a['uid']] : array();
+                    $f = isset($framesById[$a['frame_id']]) ? $framesById[$a['frame_id']] : array();
+                ?>
+                    <tr>
+                        <td><?php echo $a['app_id']; ?></td>
+                        <td>
+                            <?php if (!empty($u)) { ?>
+                                <div class="d-flex align-items-center gap-2">
+                                    <img src="<?php echo esc_attr($u['avatar_url']); ?>" class="rounded-circle" style="width:24px;height:24px;">
+                                    <span><?php echo esc_html($u['display_name']); ?></span>
+                                </div>
+                            <?php } else { echo $a['uid']; } ?>
+                        </td>
+                        <td><?php echo esc_html($f ? $f['name'] : '已删除'); ?></td>
+                        <td class="small text-muted"><?php echo esc_html($a['reason']); ?></td>
+                        <td>
+                            <span class="badge <?php
+                                echo $a['status'] == 0 ? 'bg-warning' : ($a['status'] == 1 ? 'bg-success' : 'bg-danger');
+                            ?>"><?php echo lang('xyi_avatar_frame_apply_status_'.$a['status']); ?></span>
+                        </td>
+                        <td class="small"><?php echo date('Y-m-d H:i', $a['create_date']); ?></td>
+                        <td class="small"><?php echo $a['review_date'] ? date('Y-m-d H:i', $a['review_date']) : '-'; ?></td>
+                        <td>
+                            <?php if ($a['status'] == 0) { ?>
+                                <button type="button" class="btn btn-success btn-sm" data-xyi-app-pass="<?php echo $a['app_id']; ?>">
+                                    <i class="ti ti-check"></i>
+                                </button>
+                                <button type="button" class="btn btn-danger btn-sm" data-xyi-app-reject="<?php echo $a['app_id']; ?>">
+                                    <i class="ti ti-x"></i>
+                                </button>
+                            <?php } else { ?>
+                                <span class="text-muted">-</span>
+                            <?php } ?>
+                        </td>
+                    </tr>
+                <?php } } ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<nav class="mt-3"><?php echo $pagination; ?></nav>
+
+<!-- 审核理由 Modal -->
+<div class="modal fade" id="xyi-review-modal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="<?php echo url('admin-xyi_avatar_frame_admin-application'); ?>" id="xyi-review-form">
+                <?php echo CsrfService::input(); ?>
+                <input type="hidden" name="op" value="review">
+                <input type="hidden" name="app_id" id="xyi-review-app-id">
+                <input type="hidden" name="pass" id="xyi-review-pass">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="xyi-review-title">审核</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_admin_reason'); ?></label>
+                        <textarea name="admin_reason" class="form-control" rows="3" maxlength="200"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">确认</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    var modalEl = document.getElementById('xyi-review-modal');
+    var modal = null;
+    if (window.bootstrap && bootstrap.Modal) modal = new bootstrap.Modal(modalEl);
+
+    document.querySelectorAll('[data-xyi-app-pass]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            if (!confirm('<?php echo lang('xyi_avatar_frame_admin_confirm_pass'); ?>')) return;
+            document.getElementById('xyi-review-app-id').value = this.getAttribute('data-xyi-app-pass');
+            document.getElementById('xyi-review-pass').value = 1;
+            // 直接提交通过（无需理由）
+            document.getElementById('xyi-review-form').submit();
+        });
+    });
+    document.querySelectorAll('[data-xyi-app-reject]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            document.getElementById('xyi-review-app-id').value = this.getAttribute('data-xyi-app-reject');
+            document.getElementById('xyi-review-pass').value = 0;
+            if (modal) modal.show();
+        });
+    });
+})();
+</script>

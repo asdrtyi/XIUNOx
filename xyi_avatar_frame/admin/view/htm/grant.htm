@@ -1,0 +1,157 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+?>
+<?php include _include(APP_PATH.'plugin/xyi_avatar_frame/admin/view/htm/_nav.htm'); ?>
+
+<div class="row g-3">
+    <!-- 左侧：搜索 + 授予表单 -->
+    <div class="col-lg-7">
+        <div class="x-card">
+            <div class="x-card-body">
+                <h2 class="h5 mb-3">
+                    <i class="ti ti-user-plus me-2"></i><?php echo lang('xyi_avatar_frame_admin_grant'); ?>
+                </h2>
+                <form method="post" action="<?php echo url('admin-xyi_avatar_frame_admin-grant'); ?>" id="xyi-grant-form">
+                    <?php echo CsrfService::input(); ?>
+                    <input type="hidden" name="op" value="grant">
+
+                    <div class="mb-3">
+                        <label class="form-label required"><?php echo lang('xyi_avatar_frame_admin_select_users'); ?></label>
+                        <input type="text" name="uids" id="xyi-grant-uids" class="form-control" required placeholder="点击下方用户搜索结果添加">
+                        <div class="small text-muted">已选择用户：<span id="xyi-grant-users-display" class="text-primary">无</span></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label required"><?php echo lang('xyi_avatar_frame_admin_select_frame'); ?></label>
+                        <select name="frame_id" class="form-select" required>
+                            <option value="">--<?php echo lang('xyi_avatar_frame_admin_select_frame'); ?>--</option>
+                            <?php foreach ($frames as $f) { ?>
+                                <option value="<?php echo $f['frame_id']; ?>"><?php echo esc_html($f['name']); ?></option>
+                            <?php } ?>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_grant_reason'); ?></label>
+                        <textarea name="reason" class="form-control" rows="2" maxlength="200"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_valid_days'); ?>（0=<?php echo lang('xyi_avatar_frame_permanent'); ?>）</label>
+                        <input type="number" name="valid_days" class="form-control" value="0" min="0">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-check me-1"></i><?php echo lang('xyi_avatar_frame_admin_grant'); ?>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧：用户搜索 -->
+    <div class="col-lg-5">
+        <div class="x-card">
+            <div class="x-card-body">
+                <h2 class="h5 mb-3">
+                    <i class="ti ti-search me-2"></i><?php echo lang('xyi_avatar_frame_admin_search_user'); ?>
+                </h2>
+                <div class="input-group mb-3">
+                    <input type="text" id="xyi-search-keyword" class="form-control" placeholder="用户名">
+                    <button type="button" id="xyi-search-btn" class="btn btn-outline-primary">
+                        <i class="ti ti-search me-1"></i>搜索
+                    </button>
+                </div>
+                <div id="xyi-search-result" class="list-group"></div>
+            </div>
+        </div>
+
+        <!-- 回收操作 -->
+        <div class="x-card mt-3">
+            <div class="x-card-body">
+                <h2 class="h5 mb-3">
+                    <i class="ti ti-user-minus me-2"></i>回收头像框
+                </h2>
+                <form method="post" action="<?php echo url('admin-xyi_avatar_frame_admin-grant'); ?>">
+                    <?php echo CsrfService::input(); ?>
+                    <input type="hidden" name="op" value="revoke">
+                    <div class="mb-3">
+                        <label class="form-label">UID</label>
+                        <input type="number" name="uid" class="form-control" required min="1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">头像框</label>
+                        <select name="frame_id" class="form-select" required>
+                            <option value="">--选择--</option>
+                            <?php foreach ($frames as $f) { ?>
+                                <option value="<?php echo $f['frame_id']; ?>"><?php echo esc_html($f['name']); ?></option>
+                            <?php } ?>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">回收原因</label>
+                        <input type="text" name="reason" class="form-control">
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="ti ti-trash me-1"></i>确认回收
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    var selectedUsers = {};
+
+    function refreshDisplay(){
+        var display = document.getElementById('xyi-grant-users-display');
+        var uids = Object.keys(selectedUsers);
+        var names = uids.map(function(uid){ return selectedUsers[uid]; });
+        display.textContent = names.length ? names.join(', ') : '无';
+        document.getElementById('xyi-grant-uids').value = uids.join(',');
+    }
+
+    function renderResult(list){
+        var box = document.getElementById('xyi-search-result');
+        if (!list || !list.length) {
+            box.innerHTML = '<div class="text-muted small p-2"><?php echo lang('xyi_avatar_frame_admin_no_user'); ?></div>';
+            return;
+        }
+        box.innerHTML = list.map(function(u){
+            return '<button type="button" class="list-group-item list-group-item-action d-flex align-items-center" data-uid="'+u.uid+'" data-name="'+u.display_name+'">'
+                + '<img src="'+(u.avatar_url||'')+'" class="rounded-circle me-2" style="width:32px;height:32px;">'
+                + '<div><div class="fw-bold">'+u.display_name+'</div><div class="small text-muted">UID: '+u.uid+'</div></div>'
+                + '<i class="ti ti-plus ms-auto text-primary"></i></button>';
+        }).join('');
+        box.querySelectorAll('button').forEach(function(btn){
+            btn.addEventListener('click', function(){
+                var uid = this.getAttribute('data-uid');
+                var name = this.getAttribute('data-name');
+                selectedUsers[uid] = name;
+                refreshDisplay();
+            });
+        });
+    }
+
+    document.getElementById('xyi-search-btn').addEventListener('click', function(){
+        var kw = document.getElementById('xyi-search-keyword').value.trim();
+        if (!kw) return;
+        var csrfToken = '<?php echo CsrfService::token(); ?>';
+        fetch('<?php echo url('admin-xyi_avatar_frame_admin-grant'); ?>', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': csrfToken },
+            body: 'csrf_token=' + encodeURIComponent(csrfToken) + '&op=search&keyword=' + encodeURIComponent(kw),
+            credentials: 'same-origin'
+        }).then(function(r){ return r.json(); }).then(function(res){
+            if (res.code == 0) renderResult(res.message.list || []);
+            else alert(res.message);
+        });
+    });
+
+    document.getElementById('xyi-search-keyword').addEventListener('keydown', function(e){
+        if (e.key === 'Enter') { e.preventDefault(); document.getElementById('xyi-search-btn').click(); }
+    });
+})();
+</script>

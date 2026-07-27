@@ -1,0 +1,107 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+$orderCredits = isset($stats['order_credits']) ? intval($stats['order_credits']) : 0;
+?>
+<?php include _include(APP_PATH.'plugin/xyi_avatar_frame/admin/view/htm/_nav.htm'); ?>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="x-card text-center">
+            <div class="x-card-body">
+                <div class="text-muted small"><?php echo lang('xyi_avatar_frame_total'); ?>（启用）</div>
+                <div class="h3 mb-0"><?php echo intval($stats['frame_enabled']); ?> / <?php echo intval($stats['frame_total']); ?></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="x-card text-center">
+            <div class="x-card-body">
+                <div class="text-muted small"><?php echo lang('xyi_avatar_frame_view_count'); ?></div>
+                <div class="h3 mb-0"><?php echo intval($stats['user_hold']); ?></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="x-card text-center">
+            <div class="x-card-body">
+                <div class="text-muted small"><?php echo lang('xyi_avatar_frame_worn_count'); ?></div>
+                <div class="h3 mb-0"><?php echo intval($stats['worn_count']); ?></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="x-card text-center">
+            <div class="x-card-body">
+                <div class="text-muted small">待审核申请</div>
+                <div class="h3 mb-0"><?php echo intval($stats['apply_pending']); ?></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="x-card h-100">
+            <div class="x-card-body">
+                <h3 class="h6 mb-3">
+                    <i class="ti ti-clipboard-list me-1"></i>申请统计
+                </h3>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>申请总数</span>
+                    <strong><?php echo intval($stats['apply_total']); ?></strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>已通过 / 已拒绝 / 待审核</span>
+                    <strong><?php echo intval($stats['apply_total']); ?></strong>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="x-card h-100">
+            <div class="x-card-body">
+                <h3 class="h6 mb-3">
+                    <i class="ti ti-receipt me-1"></i>订单统计
+                </h3>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>购买订单数</span>
+                    <strong><?php echo intval($stats['order_total']); ?></strong>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span>累计消耗积分</span>
+                    <strong><?php echo $orderCredits; ?></strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="x-card">
+    <div class="x-card-body">
+        <h3 class="h6 mb-3">
+            <i class="ti ti-chart-bar me-1"></i>头像框佩戴率排行（Top 10）
+        </h3>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th width="60">排名</th>
+                        <th><?php echo lang('xyi_avatar_frame_frame_name'); ?></th>
+                        <th width="120"><?php echo lang('xyi_avatar_frame_worn_count'); ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($wearRank)) { ?>
+                        <tr><td colspan="3" class="text-center text-muted py-4"><?php echo lang('xyi_avatar_frame_no_data'); ?></td></tr>
+                    <?php } else { $i = 1; foreach ($wearRank as $row) { ?>
+                        <tr>
+                            <td><?php echo $i++; ?></td>
+                            <td><?php echo esc_html($row['name']); ?></td>
+                            <td><?php echo intval($row['worn_cnt']); ?></td>
+                        </tr>
+                    <?php } } ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

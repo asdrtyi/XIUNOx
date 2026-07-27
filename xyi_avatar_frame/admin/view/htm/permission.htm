@@ -1,0 +1,75 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+?>
+<?php include _include(APP_PATH.'plugin/xyi_avatar_frame/admin/view/htm/_nav.htm'); ?>
+
+<div class="x-card">
+    <div class="x-card-body">
+        <h2 class="h5 mb-3">
+            <i class="ti ti-shield-lock me-2"></i><?php echo lang('xyi_avatar_frame_admin_permission'); ?>
+        </h2>
+        <form method="post" action="<?php echo url('admin-xyi_avatar_frame_admin-permission'); ?>">
+            <?php echo CsrfService::input(); ?>
+
+            <div class="mb-3 form-check form-switch">
+                <input type="checkbox" class="form-check-input" name="enabled" value="1" id="xyi-perm-enabled"<?php echo !empty($s['enabled']) ? ' checked' : ''; ?>>
+                <label class="form-check-label" for="xyi-perm-enabled">启用头像框中心</label>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">积分字段（用于购买扣分）</label>
+                <input type="text" name="credits_field" class="form-control" value="<?php echo esc_attr($s['credits_field']); ?>" placeholder="credits">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">每日申请次数限制</label>
+                <input type="number" name="apply_daily_limit" class="form-control" value="<?php echo intval($s['apply_daily_limit']); ?>" min="0">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">到期提前提醒天数</label>
+                <input type="number" name="expire_remind_days" class="form-control" value="<?php echo intval($s['expire_remind_days']); ?>" min="0">
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">允许查看头像框中心的用户组（不勾选=所有用户组）</label>
+                <div class="d-flex flex-wrap gap-3">
+                    <?php foreach ($grouplist as $g) { ?>
+                        <div class="form-check">
+                            <input type="checkbox" name="view_gids[]" value="<?php echo $g['gid']; ?>" class="form-check-input" id="xyi-perm-view-<?php echo $g['gid']; ?>"<?php echo in_array($g['gid'], $s['view_gids']) ? ' checked' : ''; ?>>
+                            <label class="form-check-label" for="xyi-perm-view-<?php echo $g['gid']; ?>"><?php echo esc_html($g['name']); ?></label>
+                        </div>
+                    <?php } ?>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">允许购买头像框的用户组（不勾选=所有用户组）</label>
+                <div class="d-flex flex-wrap gap-3">
+                    <?php foreach ($grouplist as $g) { ?>
+                        <div class="form-check">
+                            <input type="checkbox" name="buy_gids[]" value="<?php echo $g['gid']; ?>" class="form-check-input" id="xyi-perm-buy-<?php echo $g['gid']; ?>"<?php echo in_array($g['gid'], $s['buy_gids']) ? ' checked' : ''; ?>>
+                            <label class="form-check-label" for="xyi-perm-buy-<?php echo $g['gid']; ?>"><?php echo esc_html($g['name']); ?></label>
+                        </div>
+                    <?php } ?>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">允许申请头像框的用户组（不勾选=所有用户组）</label>
+                <div class="d-flex flex-wrap gap-3">
+                    <?php foreach ($grouplist as $g) { ?>
+                        <div class="form-check">
+                            <input type="checkbox" name="apply_gids[]" value="<?php echo $g['gid']; ?>" class="form-check-input" id="xyi-perm-apply-<?php echo $g['gid']; ?>"<?php echo in_array($g['gid'], $s['apply_gids']) ? ' checked' : ''; ?>>
+                            <label class="form-check-label" for="xyi-perm-apply-<?php echo $g['gid']; ?>"><?php echo esc_html($g['name']); ?></label>
+                        </div>
+                    <?php } ?>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="ti ti-check me-1"></i><?php echo lang('save'); ?>
+            </button>
+        </form>
+    </div>
+</div>

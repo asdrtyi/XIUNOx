@@ -1,0 +1,16 @@
+<?php
+// hook/my_sidebar_nav_item_after.htm
+// 个人中心侧边栏增加"我的头像框"菜单项（PC 端）
+// 注意：.htm hook 不能用 <?php exit; 否则白屏
+$xyi_af_settings = XyiAvatarFrameService::getSettings();
+$xyi_af_viewable = empty($xyi_af_settings['view_gids']) || in_array($gid, $xyi_af_settings['view_gids']);
+if ($xyi_af_viewable && XyiAvatarFrameService::isEnabled()) {
+    ?>
+    <li class="nav-item">
+        <a class="nav-link<?php echo $route == 'xyi_avatar_frame_my' ? ' active' : ''; ?>"
+           href="<?php echo url('xyi_avatar_frame_my'); ?>">
+            <i class="ti ti-frame me-2"></i><?php echo lang('xyi_avatar_frame_my_nav'); ?>
+        </a>
+    </li>
+    <?php
+}

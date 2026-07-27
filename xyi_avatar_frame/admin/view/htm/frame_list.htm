@@ -1,0 +1,138 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+?>
+<?php include _include(APP_PATH.'plugin/xyi_avatar_frame/admin/view/htm/_nav.htm'); ?>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <form method="get" action="<?php echo url('admin-xyi_avatar_frame_admin-frame'); ?>" class="d-flex gap-2 flex-wrap">
+        <input type="text" name="keyword" value="<?php echo esc_attr($keyword); ?>" class="form-control form-control-sm" placeholder="名称搜索" style="min-width:160px;">
+        <select name="cid" class="form-select form-select-sm" style="min-width:140px;">
+            <option value="0"><?php echo lang('all'); ?></option>
+            <?php foreach ($categories as $c) { ?>
+                <option value="<?php echo $c['cid']; ?>"<?php echo $cid == $c['cid'] ? ' selected' : ''; ?>><?php echo esc_html($c['name']); ?></option>
+            <?php } ?>
+        </select>
+        <button type="submit" class="btn btn-outline-primary btn-sm">
+            <i class="ti ti-search me-1"></i>搜索
+        </button>
+    </form>
+    <a href="<?php echo url('admin-xyi_avatar_frame_admin-frame-edit-0'); ?>" class="btn btn-primary btn-sm">
+        <i class="ti ti-plus me-1"></i><?php echo lang('xyi_avatar_frame_admin_create'); ?>
+    </a>
+</div>
+
+<div class="x-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead>
+                <tr>
+                    <th width="60">ID</th>
+                    <th><?php echo lang('xyi_avatar_frame_frame_name'); ?></th>
+                    <th width="100"><?php echo lang('xyi_avatar_frame_admin_category'); ?></th>
+                    <th width="160"><?php echo lang('xyi_avatar_frame_obtain_methods'); ?></th>
+                    <th width="80"><?php echo lang('xyi_avatar_frame_credits'); ?></th>
+                    <th width="80"><?php echo lang('xyi_avatar_frame_sort'); ?></th>
+                    <th width="80"><?php echo lang('xyi_avatar_frame_status'); ?></th>
+                    <th width="140"><?php echo lang('xyi_avatar_frame_create_date'); ?></th>
+                    <th width="120">操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($frames)) { ?>
+                    <tr><td colspan="9" class="text-center text-muted py-4"><?php echo lang('xyi_avatar_frame_no_data'); ?></td></tr>
+                <?php } else { foreach ($frames as $f) { ?>
+                    <tr>
+                        <td><?php echo $f['frame_id']; ?></td>
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <?php if (!empty($f['preview_url'])) { ?>
+                                    <img src="<?php echo esc_attr($f['preview_url']); ?>" alt="" style="width:32px;height:32px;object-fit:cover;">
+                                <?php } ?>
+                                <div>
+                                    <div class="fw-bold"><?php echo esc_html($f['name']); ?></div>
+                                    <div class="small text-muted"><?php echo esc_html($f['description']); ?></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><?php
+                            $catName = '';
+                            foreach ($categories as $c) {
+                                if ($c['cid'] == $f['cid']) { $catName = $c['name']; break; }
+                            }
+                            echo esc_html($catName);
+                        ?></td>
+                        <td>
+                            <?php $methods = XyiAvatarFrameService::parseMethods($f['obtain_methods']); ?>
+                            <?php foreach ($methods as $m) { ?>
+                                <span class="badge bg-light text-dark"><?php echo lang('xyi_avatar_frame_method_'.$m); ?></span>
+                            <?php } ?>
+                        </td>
+                        <td><?php echo intval($f['credits_price']); ?></td>
+                        <td><?php echo intval($f['sort']); ?></td>
+                        <td>
+                            <div class="form-check form-switch">
+                                <input type="checkbox" class="form-check-input" data-xyi-frame-toggle="<?php echo $f['frame_id']; ?>"<?php echo $f['enable'] ? ' checked' : ''; ?>>
+                            </div>
+                        </td>
+                        <td class="small"><?php echo date('Y-m-d H:i', $f['create_date']); ?></td>
+                        <td>
+                            <a href="<?php echo url('admin-xyi_avatar_frame_admin-frame-edit-'.$f['frame_id']); ?>" class="btn btn-outline-primary btn-sm">
+                                <i class="ti ti-edit"></i>
+                            </a>
+                            <button type="button" class="btn btn-outline-danger btn-sm" data-xyi-frame-delete="<?php echo $f['frame_id']; ?>">
+                                <i class="ti ti-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                <?php } } ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<nav class="mt-3"><?php echo $pagination; ?></nav>
+
+<script>
+// 头像框列表交互（原生 JS，无 jQuery/htmx 后台禁用）
+(function(){
+    // 删除
+    document.querySelectorAll('[data-xyi-frame-delete]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            var id = this.getAttribute('data-xyi-frame-delete');
+            if (!confirm('<?php echo lang('xyi_avatar_frame_admin_confirm_delete'); ?>')) return;
+            var csrfInput = document.createElement('input');
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '<?php echo url('admin-xyi_avatar_frame_admin-frame'); ?>';
+            form.innerHTML = '<?php echo CsrfService::input(); ?>';
+            var opInput = document.createElement('input');
+            opInput.type = 'hidden'; opInput.name = 'op'; opInput.value = 'delete';
+            var idInput = document.createElement('input');
+            idInput.type = 'hidden'; idInput.name = 'frame_id'; idInput.value = id;
+            form.appendChild(opInput);
+            form.appendChild(idInput);
+            document.body.appendChild(form);
+            form.submit();
+        });
+    });
+    // 启用切换
+    document.querySelectorAll('[data-xyi-frame-toggle]').forEach(function(sw){
+        sw.addEventListener('change', function(){
+            var id = this.getAttribute('data-xyi-frame-toggle');
+            var enable = this.checked ? 1 : 0;
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '<?php echo url('admin-xyi_avatar_frame_admin-frame'); ?>';
+            form.innerHTML = '<?php echo CsrfService::input(); ?>';
+            var opInput = document.createElement('input');
+            opInput.type = 'hidden'; opInput.name = 'op'; opInput.value = 'toggle';
+            var idInput = document.createElement('input');
+            idInput.type = 'hidden'; idInput.name = 'frame_id'; idInput.value = id;
+            var enInput = document.createElement('input');
+            enInput.type = 'hidden'; enInput.name = 'enable'; enInput.value = enable;
+            form.appendChild(opInput); form.appendChild(idInput); form.appendChild(enInput);
+            document.body.appendChild(form);
+            form.submit();
+        });
+    });
+})();
+</script>

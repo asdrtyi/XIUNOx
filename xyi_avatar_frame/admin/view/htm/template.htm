@@ -1,0 +1,108 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+?>
+<?php include _include(APP_PATH.'plugin/xyi_avatar_frame/admin/view/htm/_nav.htm'); ?>
+
+<div class="x-card">
+    <div class="x-card-body">
+        <h2 class="h5 mb-3">
+            <i class="ti ti-mail me-2"></i><?php echo lang('xyi_avatar_frame_admin_template'); ?>
+        </h2>
+        <form method="post" action="<?php echo url('admin-xyi_avatar_frame_admin-template'); ?>">
+            <?php echo CsrfService::input(); ?>
+
+            <div class="x-card mb-3">
+                <div class="x-card-body">
+                    <h3 class="h6 mb-2 text-primary">
+                        <i class="ti ti-gift me-1"></i><?php echo lang('xyi_avatar_frame_template_grant'); ?>
+                    </h3>
+                    <div class="mb-2">
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_title'); ?></label>
+                        <input type="text" name="tpl_grant_title" class="form-control" value="<?php echo esc_attr($templates['grant']['title']); ?>">
+                    </div>
+                    <div>
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_content'); ?></label>
+                        <textarea name="tpl_grant_content" class="form-control" rows="3"><?php echo esc_html($templates['grant']['content']); ?></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="x-card mb-3">
+                <div class="x-card-body">
+                    <h3 class="h6 mb-2 text-danger">
+                        <i class="ti ti-trash me-1"></i><?php echo lang('xyi_avatar_frame_template_reclaim'); ?>
+                    </h3>
+                    <div class="mb-2">
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_title'); ?></label>
+                        <input type="text" name="tpl_reclaim_title" class="form-control" value="<?php echo esc_attr($templates['reclaim']['title']); ?>">
+                    </div>
+                    <div>
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_content'); ?></label>
+                        <textarea name="tpl_reclaim_content" class="form-control" rows="3"><?php echo esc_html($templates['reclaim']['content']); ?></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="x-card mb-3">
+                <div class="x-card-body">
+                    <h3 class="h6 mb-2 text-warning">
+                        <i class="ti ti-x me-1"></i><?php echo lang('xyi_avatar_frame_template_apply_reject'); ?>
+                    </h3>
+                    <div class="mb-2">
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_title'); ?></label>
+                        <input type="text" name="tpl_apply_reject_title" class="form-control" value="<?php echo esc_attr($templates['apply_reject']['title']); ?>">
+                    </div>
+                    <div>
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_content'); ?></label>
+                        <textarea name="tpl_apply_reject_content" class="form-control" rows="3"><?php echo esc_html($templates['apply_reject']['content']); ?></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="x-card mb-3">
+                <div class="x-card-body">
+                    <h3 class="h6 mb-2 text-success">
+                        <i class="ti ti-check me-1"></i><?php echo lang('xyi_avatar_frame_template_apply_pass'); ?>
+                    </h3>
+                    <div class="mb-2">
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_title'); ?></label>
+                        <input type="text" name="tpl_apply_pass_title" class="form-control" value="<?php echo esc_attr($templates['apply_pass']['title']); ?>">
+                    </div>
+                    <div>
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_content'); ?></label>
+                        <textarea name="tpl_apply_pass_content" class="form-control" rows="3"><?php echo esc_html($templates['apply_pass']['content']); ?></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="x-card mb-3">
+                <div class="x-card-body">
+                    <h3 class="h6 mb-2 text-info">
+                        <i class="ti ti-clock me-1"></i><?php echo lang('xyi_avatar_frame_template_expire_remind'); ?>
+                    </h3>
+                    <div class="mb-2">
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_title'); ?></label>
+                        <input type="text" name="tpl_expire_remind_title" class="form-control" value="<?php echo esc_attr($templates['expire_remind']['title']); ?>">
+                    </div>
+                    <div>
+                        <label class="form-label"><?php echo lang('xyi_avatar_frame_template_content'); ?></label>
+                        <textarea name="tpl_expire_remind_content" class="form-control" rows="3"><?php echo esc_html($templates['expire_remind']['content']); ?></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info small">
+                <strong><?php echo lang('xyi_avatar_frame_template_vars'); ?>：</strong>
+                <code>{username}</code> 用户名 ·
+                <code>{frame_name}</code> 头像框名称 ·
+                <code>{reason}</code> 原因 ·
+                <code>{expire_time}</code> 到期时间 ·
+                <code>{days}</code> 剩余天数
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="ti ti-check me-1"></i><?php echo lang('save'); ?>
+            </button>
+        </form>
+    </div>
+</div>

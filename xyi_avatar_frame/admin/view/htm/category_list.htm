@@ -1,0 +1,107 @@
+<?php
+!defined('DEBUG') AND exit('Access Denied');
+?>
+<?php include _include(APP_PATH.'plugin/xyi_avatar_frame/admin/view/htm/_nav.htm'); ?>
+
+<div class="x-card">
+    <div class="x-card-body">
+        <h2 class="h5 mb-3">
+            <i class="ti ti-category me-2"></i><?php echo lang('xyi_avatar_frame_admin_category'); ?>
+        </h2>
+
+        <form method="post" action="<?php echo url('admin-xyi_avatar_frame_admin-category'); ?>" class="row g-2 mb-3" id="xyi-cat-form">
+            <?php echo CsrfService::input(); ?>
+            <input type="hidden" name="op" value="save">
+            <input type="hidden" name="cid" id="xyi-cat-cid" value="0">
+            <div class="col-md-6">
+                <input type="text" name="name" id="xyi-cat-name" class="form-control" placeholder="分类名称" required>
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="sort" id="xyi-cat-sort" class="form-control" placeholder="排序" value="0">
+            </div>
+            <div class="col-md-2">
+                <div class="form-check">
+                    <input type="checkbox" name="enable" value="1" id="xyi-cat-enable" class="form-check-input" checked>
+                    <label class="form-check-label" for="xyi-cat-enable">启用</label>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100" id="xyi-cat-submit">
+                    <i class="ti ti-plus me-1"></i>添加
+                </button>
+            </div>
+        </form>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th width="60">ID</th>
+                        <th>名称</th>
+                        <th width="80">排序</th>
+                        <th width="80">状态</th>
+                        <th width="140">创建时间</th>
+                        <th width="120">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (empty($categories)) { ?>
+                        <tr><td colspan="6" class="text-center text-muted py-4"><?php echo lang('xyi_avatar_frame_no_data'); ?></td></tr>
+                    <?php } else { foreach ($categories as $c) { ?>
+                        <tr>
+                            <td><?php echo $c['cid']; ?></td>
+                            <td class="fw-bold"><?php echo esc_html($c['name']); ?></td>
+                            <td><?php echo intval($c['sort']); ?></td>
+                            <td>
+                                <span class="badge <?php echo $c['enable'] ? 'bg-success' : 'bg-secondary'; ?>">
+                                    <?php echo $c['enable'] ? lang('xyi_avatar_frame_enabled') : lang('xyi_avatar_frame_disabled'); ?>
+                                </span>
+                            </td>
+                            <td class="small"><?php echo date('Y-m-d H:i', $c['create_date']); ?></td>
+                            <td>
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-xyi-cat-edit='<?php echo json_encode($c); ?>'>
+                                    <i class="ti ti-edit"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-sm" data-xyi-cat-delete="<?php echo $c['cid']; ?>">
+                                    <i class="ti ti-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    <?php } } ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+    // 编辑
+    document.querySelectorAll('[data-xyi-cat-edit]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            var data = JSON.parse(this.getAttribute('data-xyi-cat-edit'));
+            document.getElementById('xyi-cat-cid').value = data.cid;
+            document.getElementById('xyi-cat-name').value = data.name;
+            document.getElementById('xyi-cat-sort').value = data.sort;
+            document.getElementById('xyi-cat-enable').checked = data.enable == 1;
+            document.getElementById('xyi-cat-submit').innerHTML = '<i class="ti ti-check me-1"></i>保存';
+        });
+    });
+    // 删除
+    document.querySelectorAll('[data-xyi-cat-delete]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            if (!confirm('确定要删除此分类吗？')) return;
+            var cid = this.getAttribute('data-xyi-cat-delete');
+            var form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '<?php echo url('admin-xyi_avatar_frame_admin-category'); ?>';
+            form.innerHTML = '<?php echo CsrfService::input(); ?>';
+            var op = document.createElement('input'); op.type='hidden'; op.name='op'; op.value='delete';
+            var id = document.createElement('input'); id.type='hidden'; id.name='cid'; id.value=cid;
+            form.appendChild(op); form.appendChild(id);
+            document.body.appendChild(form);
+            form.submit();
+        });
+    });
+})();
+</script>

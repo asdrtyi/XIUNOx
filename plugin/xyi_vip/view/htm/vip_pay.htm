@@ -1,0 +1,72 @@
+<?php include _include(APP_PATH.'view/htm/header.inc.htm'); ?>
+
+<div class="container py-4">
+	<div class="row justify-content-center">
+		<div class="col-md-8 col-lg-6">
+
+			<!-- 套餐摘要 -->
+			<div class="x-card mb-4">
+				<div class="card-body">
+					<h4 class="mb-3"><i class="ti ti-receipt me-1"></i><?php echo esc_html('确认订单'); ?></h4>
+					<table class="table table-borderless mb-0">
+						<tbody>
+							<tr>
+								<td class="text-muted"><?php echo esc_html('套餐名称'); ?></td>
+								<td class="text-end fw-bold"><?php echo esc_html(isset($package['name']) ? $package['name'] : ''); ?></td>
+							</tr>
+							<tr>
+								<td class="text-muted"><?php echo esc_html('价格'); ?></td>
+								<td class="text-end"><?php echo esc_html('¥'.(isset($package['price']) ? $package['price'] : 0)); ?></td>
+							</tr>
+							<tr>
+								<td class="text-muted"><?php echo esc_html('时长'); ?></td>
+								<td class="text-end"><?php echo esc_html((isset($package['days']) ? $package['days'] : 0).' 天'); ?></td>
+							</tr>
+							<tr>
+								<td class="text-muted"><?php echo esc_html('赠送成长值'); ?></td>
+								<td class="text-end"><?php echo esc_html(isset($package['growth']) ? $package['growth'] : 0); ?></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- 支付方式选择 -->
+			<div class="x-card">
+				<div class="card-body">
+					<h5 class="mb-3"><i class="ti ti-wallet me-1"></i><?php echo esc_html('选择支付方式'); ?></h5>
+					<form method="post" action="<?php echo url('vip-pay'); ?>">
+						<?php echo CsrfService::input(); ?>
+						<input type="hidden" name="package_id" value="<?php echo esc_attr(intval(isset($package['id']) ? $package['id'] : 0)); ?>">
+
+						<div class="form-check mb-3">
+							<input class="form-check-input" type="radio" name="pay_method" id="pay-credit" value="credit" checked>
+							<label class="form-check-label" for="pay-credit">
+								<i class="ti ti-coin me-1"></i><?php echo esc_html('站内积分支付'); ?>
+								<small class="text-muted d-block"><?php echo esc_html('需扣除 '.intval($credit_cost).' 积分'); ?></small>
+							</label>
+						</div>
+
+						<div class="form-check mb-3">
+							<input class="form-check-input" type="radio" name="pay_method" id="pay-third" value="third" disabled>
+							<label class="form-check-label text-muted" for="pay-third">
+								<i class="ti ti-credit-card me-1"></i><?php echo esc_html('第三方支付'); ?>
+								<small class="d-block"><?php echo esc_html('（暂未开放）'); ?></small>
+							</label>
+						</div>
+
+						<button type="submit" class="btn btn-primary w-100">
+							<i class="ti ti-check me-1"></i><?php echo esc_html('确认支付'); ?>
+						</button>
+					</form>
+					<div class="text-center mt-2">
+						<a href="<?php echo url('vip'); ?>" class="text-muted small"><?php echo esc_html('返回 VIP 中心'); ?></a>
+					</div>
+				</div>
+			</div>
+
+		</div>
+	</div>
+</div>
+
+<?php include _include(APP_PATH.'view/htm/footer.inc.htm'); ?>

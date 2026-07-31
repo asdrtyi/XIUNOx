@@ -1,0 +1,28 @@
+{
+    "name": "VIP会员",
+    "brief": "VIP会员体系：6级成长+套餐续费+分级特权+后台运营",
+    "version": "1.0.0",
+    "bbs_version": "3.0",
+    "type": "plugin",
+    "hooks_rank": {
+        "model_inc_file.php": 1,
+        "model_route_table_end.php": 1,
+        "admin_index_route_case_end.php": 1,
+        "header_link_after.htm": 1,
+        "footer_js_after.htm": 1,
+        "model_user_format_end.php": 1,
+        "post_list_inc_username_after.htm": 1,
+        "post_list_inc_username_after_mobile.htm": 1,
+        "thread_list_inc_subject_after.htm": 1,
+        "thread_list_inc_subject_after_mobile.htm": 1,
+        "my_sidebar_nav_item_after.htm": 1,
+        "my_sidebar_nav_item_after_mobile.htm": 1,
+        "post_message_fmt_end.php": 1,
+        "attach_download_start.php": 1,
+        "model_thread_list_access_filter_end.php": 1,
+        "model_cron_daily_end.php": 1,
+        "lang_zh_cn_bbs.php": 1
+    },
+    "overwrites_rank": {},
+    "dependencies": []
+}

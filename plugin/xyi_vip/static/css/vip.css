@@ -1,0 +1,70 @@
+/*!
+ * XYI VIP Plugin Styles
+ * Bootstrap 5.3 compatible, Tabler Icons, dark mode aware.
+ */
+
+:root {
+	--xyi-vip-color: #d4af37;
+	--xyi-vip-bg: #fff8e1;
+	--xyi-vip-border: #f0d878;
+	--xyi-vip-progress-bg: #f0f0f0;
+}
+
+/* 等级徽章 */
+.xyi-vip-badge {
+	font-size: 0.75rem;
+	font-weight: 600;
+	vertical-align: middle;
+}
+
+/* 红名颜色（默认金，可被内联 style 覆盖） */
+.xyi-vip-name {
+	color: var(--xyi-vip-color, #d4af37);
+	font-weight: 600;
+}
+
+/* 等级图标 */
+.xyi-vip-icon {
+	vertical-align: middle;
+	line-height: 1;
+}
+
+/* 进度条容器 */
+.xyi-vip-progress {
+	width: 100%;
+}
+
+.xyi-vip-progress .progress {
+	border-radius: 5px;
+	background-color: var(--xyi-vip-progress-bg);
+}
+
+.xyi-vip-progress .progress-bar {
+	background: linear-gradient(90deg, #d4af37, #f0d878);
+	transition: width 0.4s ease;
+}
+
+/* 套餐卡片 */
+.xyi-vip-package-card {
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.xyi-vip-package-card:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.08);
+}
+
+.xyi-vip-package-card .xyi-vip-buy-btn {
+	border-radius: 8px;
+}
+
+/* 暗色模式覆盖 */
+[data-bs-theme="dark"] {
+	--xyi-vip-bg: #2a2418;
+	--xyi-vip-border: #4a3f28;
+	--xyi-vip-progress-bg: #343a40;
+}
+
+[data-bs-theme="dark"] .xyi-vip-package-card:hover {
+	box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.3);
+}
